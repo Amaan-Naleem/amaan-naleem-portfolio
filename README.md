@@ -1,141 +1,181 @@
 # Amaan Naleem — Developer Portfolio
 
+![CI](https://github.com/Amaan-Naleem/REPO-NAME/actions/workflows/ci.yml/badge.svg)
+
 ![Portfolio preview](web/images/og-image.jpg)
 
-A full-stack, database-backed personal portfolio with its own secure admin panel.
-It's built with **Java Servlets, Hibernate and MySQL**. All of the site's content (bio, projects, skills,
-education, experience, social links) is edited from the dashboard and saved to the database. Visitors,
-contact messages and admin activity are tracked from real usage.
+A full-stack, database-backed personal portfolio with its own secure admin panel, built with
+**Java Servlets, Hibernate and MySQL** and no front-end framework. Every piece of content (bio, projects, skills,
+education, experience, social links, CV) is managed from the dashboard and stored in the database.
+Visitors, contact messages and admin activity are tracked from real usage.
 
-**Live:** _add your Railway URL here_
+**Live site:** https://YOUR-RENDER-URL.onrender.com
+**Admin demo (read-only, no account needed):** https://YOUR-RENDER-URL.onrender.com/Admin-SignIn.html?demo
 
----
-
-## Features
-
-### Public site
-- Responsive one-page portfolio with smooth motion and transitions
-- Content comes live from the database through `/api/site`
-- Project showcase: ByteMart, Outfique, Luxara and this portfolio
-- Contact form that saves messages to MySQL, with rate limiting
-- Downloadable CV (`/cv`)
-- Open Graph image and favicons for good link previews on LinkedIn and WhatsApp
-
-### Admin panel
-- Secure sign-in with **PBKDF2-HMAC-SHA256** password hashing
-- Session-protected `/api/admin/*` endpoints
-- Edit settings, projects, skills, education, experience and social links without redeploying
-- Live dashboard showing visitors, contact messages and the activity log
-
-### Security
-- Security headers filter: `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`
-- In-memory rate limiter on public endpoints
-- Database credentials are read from environment variables and never hard-coded
+> Hosted on Render's free tier, so the first request after a quiet spell can take up to a minute while the
+> server wakes up. The page shows loading cards meanwhile instead of an empty portfolio.
 
 ---
 
-## Tech Stack
+## Highlights
 
-| Layer      | Technology                                      |
-|------------|-------------------------------------------------|
-| Frontend   | HTML5, CSS3, Vanilla JavaScript                 |
-| Backend    | Java Servlets (Java EE), Gson                   |
-| ORM        | Hibernate 4.3 + c3p0 connection pool            |
-| Database   | MySQL 8                                         |
-| Server     | GlassFish                                       |
-| Build/IDE  | Apache Ant · NetBeans                           |
-| Hosting    | Railway                                         |
+| | |
+|---|---|
+| **Admin CMS** | Edit settings, projects, skills, education, experience, social links and the CV without redeploying |
+| **Live dashboard** | Visitors online now, total views, contact messages and an activity log, refreshed every few seconds |
+| **Read-only demo** | Recruiters can open the real dashboard; the server rejects every write and hides personal data |
+| **Email alerts** | New contact messages are emailed to me through the Resend API (plain `HttpURLConnection`, no extra jar) |
+| **Security** | PBKDF2-HMAC-SHA256 (210k iterations), session fixation protection, CSRF header check, rate limiting per IP and per account, honeypot, CSP, HSTS, `HttpOnly` + `Secure` + `SameSite=Strict` cookies |
+| **Performance** | ETag / `304 Not Modified` on the content API, WebP images, lazy loading, animations that stop when idle or hidden |
+| **Accessibility** | Skip link, ARIA labels, visible focus, keyboard-friendly menu, respects `prefers-reduced-motion` |
+| **SEO** | Absolute Open Graph / Twitter tags and canonical URL injected by the server, JSON-LD, `robots.txt`, `sitemap.xml`, custom 404 |
+| **Quality** | JUnit 5 tests and a GitHub Actions pipeline that compiles, tests and builds the Docker image |
 
 ---
 
-## Project Structure
+## Architecture
+
+```mermaid
+flowchart LR
+    V[Visitor browser] -- "GET /api/site (ETag)" --> S[Servlets on Tomcat]
+    V -- "POST /api/contact, /api/track" --> S
+    A[Admin browser] -- "session cookie + X-Requested-With" --> S
+    S -- Hibernate + c3p0 --> D[(MySQL / TiDB Cloud)]
+    S -- "HTTPS" --> R[Resend email API]
+```
+
+- **Public page** (`index.html`): static HTML/CSS/JS. Content comes from `/api/site` and is cached in
+  `localStorage`, so repeat visits render instantly and then refresh.
+- **Admin page** (`Admin-Page.html`): talks only to `/api/admin/*`. Every write needs a valid session **and**
+  the `X-Requested-With` header, and demo sessions are refused.
+- **Filters**: `SecurityHeaders` adds CSP, HSTS and the other headers to every response.
+
+### Why it is built this way
+- **Plain servlets instead of a framework**: to show I understand the request lifecycle, sessions, filters and
+  JSON handling that frameworks hide.
+- **Content stored as one JSON document**: the site has one owner and a few kilobytes of content, so a single
+  versioned row keeps saves atomic and the admin UI simple. Visitors, messages and the activity log, which grow,
+  are proper relational tables.
+- **No third-party analytics**: visits are counted with a random ID only, with no IP addresses or cookies stored.
+
+---
+
+## Tech stack
+
+| Layer      | Technology                                          |
+|------------|-----------------------------------------------------|
+| Frontend   | HTML5, CSS3, vanilla JavaScript (Canvas, IntersectionObserver) |
+| Backend    | Java Servlets (Java EE), Gson                        |
+| ORM        | Hibernate 4.3 + c3p0 connection pool                 |
+| Database   | MySQL 8 locally · TiDB Cloud (MySQL-compatible) in production |
+| Server     | GlassFish 5 locally · Tomcat 9 in Docker             |
+| Hosting    | Render (Docker)                                      |
+| CI         | GitHub Actions · JUnit 5                             |
+
+---
+
+## API
+
+| Method | Endpoint             | Access | Purpose                                   |
+|--------|----------------------|--------|-------------------------------------------|
+| GET    | `/api/site`          | Public | Site content (ETag)                       |
+| POST   | `/api/contact`       | Public | Send a contact message (rate limited)     |
+| POST   | `/api/track`         | Public | Record a visit / keep "online now" fresh  |
+| GET    | `/api/health`        | Public | Health check (database ping)              |
+| GET    | `/cv`                | Public | Download the CV                           |
+| GET    | `/robots.txt`, `/sitemap.xml` | Public | Generated with the site's address |
+| GET    | `/AdminSignIn`       | Public | Whether the demo is enabled               |
+| POST   | `/AdminSignIn`       | Public | Admin login, or `{ "demo": true }`        |
+| GET/POST | `/api/admin/site`  | Admin  | Read / save site content                  |
+| GET    | `/api/admin/live`    | Admin  | Live stats, visitors, messages, activity  |
+| POST   | `/api/admin/action`  | Admin  | Mark read, delete, log entries            |
+| POST   | `/api/admin/logout`  | Admin  | Log out                                   |
+
+---
+
+## Project structure
 
 ```
 ├── src/java
-│   ├── controller/      # Servlets & filter (API, admin, contact, tracking, CV, health)
-│   ├── hibernate/       # Entities: User, SiteData, Visitor, ContactMessage, ActivityLog
-│   ├── model/           # Util, PasswordUtil, RateLimiter
+│   ├── controller/   # Servlets and the security filter
+│   ├── hibernate/    # Entities: User, SiteData, Visitor, ContactMessage, ActivityLog
+│   ├── model/        # PasswordUtil, RateLimiter, Notifier, Util
 │   └── hibernate.cfg.xml
+├── test/model/       # JUnit 5 tests
 ├── web
-│   ├── index.html       # Public portfolio
-│   ├── Admin-SignIn.html
-│   ├── Admin-Page.html  # Admin dashboard
+│   ├── index.html, Admin-SignIn.html, Admin-Page.html, 404.html
+│   ├── WEB-INF/web.xml       # session cookie settings, error page
+│   ├── META-INF/context.xml  # SameSite cookie (Tomcat)
 │   ├── assets/css, assets/js
 │   └── images/
-├── lib/                 # Dependency jars
-└── build.xml            # Ant build
+├── lib/              # Dependency jars
+├── Dockerfile
+└── .github/workflows/ci.yml
 ```
 
 ---
 
-## API Endpoints
+## Running locally
 
-| Method | Endpoint             | Access | Purpose                          |
-|--------|----------------------|--------|----------------------------------|
-| GET    | `/api/site`          | Public | Site content                     |
-| POST   | `/api/contact`       | Public | Send a contact message           |
-| POST   | `/api/track`         | Public | Record a visit                   |
-| GET    | `/api/health`        | Public | Health check                     |
-| GET    | `/cv`                | Public | Download CV                      |
-| POST   | `/AdminSignIn`       | Public | Admin login                      |
-| *      | `/api/admin/site`    | Admin  | Read / update site content       |
-| GET    | `/api/admin/live`    | Admin  | Live stats (visitors, messages)  |
-| POST   | `/api/admin/action`  | Admin  | Admin actions                    |
-| POST   | `/api/admin/logout`  | Admin  | Log out                          |
+**Prerequisites:** JDK 8+, GlassFish 5, MySQL 8, NetBeans.
+
+1. Create the database:
+   ```sql
+   CREATE DATABASE amaan_naleem;
+   ```
+   Tables are created on first run (`hibernate.hbm2ddl.auto=update`). Insert one admin row into `user` with
+   `verification = 'verified'`. A plain-text password is upgraded to a PBKDF2 hash on the first sign-in.
+2. Set the environment variables (or `-D` JVM options in GlassFish):
+   ```
+   DB_URL=jdbc:mysql://127.0.0.1:3306/amaan_naleem?useSSL=false&allowPublicKeyRetrieval=true
+   DB_USER=root
+   DB_PASSWORD=your_password
+   TRUSTED_PROXY_HOPS=0
+   ```
+3. Open in NetBeans → **Clean and Build** → **Run**.
+
+Or with Docker:
+```bash
+docker build -t portfolio .
+docker run -p 8080:8080 -e DB_URL=... -e DB_USER=... -e DB_PASSWORD=... -e TRUSTED_PROXY_HOPS=0 portfolio
+```
 
 ---
 
-## Getting Started
+## Deploying (Render + TiDB Cloud)
 
-### Prerequisites
-- JDK 8+
-- GlassFish 5
-- MySQL 8
-- NetBeans (recommended)
+| Variable | Example | Notes |
+|---|---|---|
+| `DB_HOST` | `gateway01.ap-southeast-1.prod.aws.tidbcloud.com` | from TiDB Cloud → Connect |
+| `DB_PORT` | `4000` | |
+| `DB_NAME` | `amaan_naleem` | |
+| `DB_USER` / `DB_PASSWORD` | | |
+| `DB_SSL_MODE` | `VERIFY_IDENTITY` | default; TiDB Cloud requires TLS |
+| `SITE_URL` | `https://YOUR-RENDER-URL.onrender.com` | used in link previews and the sitemap |
+| `TRUSTED_PROXY_HOPS` | `1` | default; Render has one proxy in front |
+| `DEMO_MODE` | `true` | shows the read-only demo button |
+| `RESEND_API_KEY` | `re_...` | optional: email alerts for new messages |
+| `NOTIFY_EMAIL` | your email | optional |
 
-### 1. Create the database
-```sql
-CREATE DATABASE amaan_naleem;
-```
-Tables (`site_data`, `visitor`, `contact_message`, `activity_log`) are created automatically on first run
-(`hibernate.hbm2ddl.auto=update`). Add an admin row to the `user` table, with the password hashed by `PasswordUtil`.
-
-### 2. Set environment variables
-
-**Local**
-```
-DB_URL=jdbc:mysql://127.0.0.1:3306/amaan_naleem?useSSL=false&allowPublicKeyRetrieval=true
-DB_USER=root
-DB_PASSWORD=your_password
-```
-
-**Railway** (set automatically by the MySQL plugin)
-```
-MYSQLHOST  MYSQLPORT  MYSQLDATABASE  MYSQLUSER  MYSQLPASSWORD
-```
-
-### 3. Run
-Open the project in NetBeans → **Clean and Build** → **Run** on GlassFish.
-- Site: `http://localhost:8080/<context>/`
-- Admin: `http://localhost:8080/<context>/Admin-SignIn.html`
+To stop the free instance sleeping, point a free uptime monitor (UptimeRobot, cron-job.org) at
+`/api/health` every 10 minutes.
 
 ---
 
-## Content Defaults
+## Tests
 
-`web/assets/js/site-sync.js` holds the default content. Anything saved in the admin panel replaces the matching
-default. For projects saved in the admin panel, an empty GitHub link, cover image or key-features list is filled
-from the default project with the same title.
+```bash
+# what CI runs
+javac -cp "lib/*:servlet-api.jar" -d out/classes $(find src/java -name "*.java")
+javac -cp "out/classes:junit-platform-console-standalone.jar" -d out/test-classes $(find test -name "*.java")
+java -jar junit-platform-console-standalone.jar -cp out/classes:out/test-classes --scan-class-path
+```
 
 ---
 
 ## Author
 
-**Amaan Naleem** — Software Engineering undergraduate (Birmingham City University · Java Institute)
+**Amaan Naleem**, BSc (Hons) Software Engineering undergraduate (Birmingham City University · Java Institute)
 
 - GitHub: [@Amaan-Naleem](https://github.com/Amaan-Naleem)
-- LinkedIn: _add link_
-
----
-
-⭐ If you like this project, consider giving it a star!
+- LinkedIn: [amaan-naleem-developer](https://www.linkedin.com/in/amaan-naleem-developer)

@@ -9,7 +9,7 @@
 <link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/Admin-SignIn.css">
 <link rel="stylesheet" href="assets/css/error-notification.css">
 </head>
@@ -139,6 +139,12 @@
           </button>
         </form>
 
+        <div class="demo-box" id="demoBox" hidden>
+          <span class="demo-divider"><span>or</span></span>
+          <p class="demo-text">Recruiter or reviewer? Explore the dashboard in <strong>read-only demo mode</strong>. No account needed; personal data is hidden and nothing can be changed.</p>
+          <button type="button" class="btn-demo" id="demoBtn">Try the live demo <span aria-hidden="true">→</span></button>
+        </div>
+
         <p class="form-foot">
           Not the admin? <a href="index.html">Return to portfolio →</a>
         </p>
@@ -151,7 +157,7 @@
               <path fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
             </svg>
           </div>
-          <h3>Welcome back, Amaan</h3>
+          <h3 id="successTitle">Welcome back, Amaan</h3>
           <p>Redirecting to your dashboard...</p>
         </div>
 

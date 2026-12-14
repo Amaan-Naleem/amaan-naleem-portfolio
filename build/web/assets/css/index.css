@@ -215,7 +215,7 @@ nav.scrolled {
     display: block; font-weight: 400;
   }
   .hero-tagline {
-    font-family: 'Cormorant Garamond', serif;
+    font-family: 'Playfair Display', serif;
     font-size: clamp(1.1rem, 2.5vw, 1.5rem);
     font-style: italic; color: var(--bark);
     margin: 1.5rem 0 2.5rem; font-weight: 300;
@@ -356,7 +356,7 @@ nav.scrolled {
     letter-spacing: 0.04em; text-transform: uppercase;
   }
   .skill-bar-cat {
-    font-family: 'Cormorant Garamond', serif; font-style: italic;
+    font-family: 'Playfair Display', serif; font-style: italic;
     font-size: 0.8rem; font-weight: 400; color: var(--sage);
     text-transform: none; letter-spacing: 0.02em; margin-left: 0.6rem;
   }
@@ -624,7 +624,7 @@ nav.scrolled {
 .project-links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
 .projects-empty {
   grid-column: 1 / -1; text-align: center; padding: 3rem 0;
-  font-family: 'Cormorant Garamond', serif; font-style: italic;
+  font-family: 'Playfair Display', serif; font-style: italic;
   font-size: 1.15rem; color: var(--stone);
 }
 
@@ -815,7 +815,7 @@ nav.scrolled {
    hero meta, tech strip, richer project cards,
    filters, nav state, icons, responsive polish
 ═══════════════════════════════════════ */
-:root { --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+:root { --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 img { max-width: 100%; }
 section[id] { scroll-margin-top: 4.5rem; }
@@ -1017,3 +1017,37 @@ section[id] { scroll-margin-top: 4.5rem; }
 }
 .nav-links a.nav-admin::after { display: none; }
 .nav-links a.nav-admin:hover { background: var(--moss); color: var(--cream); }
+/* ═══ Loading states (first visit / server waking up) ═══ */
+.projects-wait {
+  grid-column: 1 / -1; margin: 0 0 .25rem; text-align: center;
+  font-size: .9rem; color: var(--stone);
+}
+.projects-empty a, .link-btn { color: var(--fern); text-decoration: underline; text-underline-offset: 3px; }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+.skeleton-card { pointer-events: none; opacity: 1; transform: none; }
+.skeleton-card .project-thumb.sk-block { background-color: rgba(107,140,94,.12); }
+.sk-line {
+  height: .8rem; margin: .7rem 0; border-radius: 6px; background-color: rgba(107,140,94,.14);
+}
+.sk-line.sk-title { height: 1.3rem; width: 55%; margin-top: 0; }
+.sk-line.sk-short { width: 70%; }
+.sk-tags { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: 1.2rem; }
+.sk-tags span { display: block; width: 4.2rem; height: 1.5rem; border-radius: 99px; background-color: rgba(107,140,94,.14); }
+.sk-block, .sk-line, .sk-tags span {
+  background-image: linear-gradient(90deg, transparent 0, rgba(255,255,255,.55) 50%, transparent 100%);
+  background-size: 200% 100%; background-repeat: no-repeat;
+  animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes sk-shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sk-block, .sk-line, .sk-tags span { animation: none; background-image: none; }
+}
+
+.noscript-note {
+  position: relative; z-index: 5; margin: 0; padding: .9rem 1.25rem; text-align: center;
+  background: var(--forest); color: var(--cream); font-size: .9rem;
+}
+.noscript-note a { color: var(--gold); }
+
+/* resume with education only: one centred column */
+.resume-grid.single { grid-template-columns: 1fr; max-width: 46rem; margin-left: auto; margin-right: auto; }

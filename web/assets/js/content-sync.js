@@ -41,7 +41,15 @@
   function render() {
     const exp = document.getElementById('expList');
     const edu = document.getElementById('eduList');
-    if (exp) exp.innerHTML = timeline(window.siteGet('experience'));
+    /* no experience entries → hide that column and title the section "Education" */
+    const expItems = window.siteGet('experience') || [];
+    if (exp) exp.innerHTML = timeline(expItems);
+    const expCol = exp && exp.closest('.resume-col');
+    if (expCol) expCol.hidden = !expItems.length;
+    const grid = document.querySelector('.resume-grid');
+    if (grid) grid.classList.toggle('single', !expItems.length);
+    const title = document.querySelector('#resume .section-title');
+    if (title) title.innerHTML = expItems.length ? 'Education &amp; <em>Experience</em>' : 'My <em>Education</em>';
     if (edu) edu.innerHTML = timeline(window.siteGet('education'));
 
     const links = window.siteGet('social')

@@ -7,23 +7,29 @@
 <meta name="description" content="Amaan Naleem, final-year BSc (Hons) Software Engineering undergraduate (Birmingham City University / Java Institute). Full-stack Java, web and Android projects. Open to software engineering internships.">
 <meta name="author" content="Amaan Naleem">
 <meta name="theme-color" content="#1a3a1a">
+<link rel="canonical" href="%BASE_URL%/">
 <meta property="og:type" content="website">
+<meta property="og:url" content="%BASE_URL%/">
+<meta property="og:site_name" content="Amaan Naleem">
 <meta property="og:title" content="Amaan Naleem | Software Engineering Undergraduate &amp; Full-Stack Java Developer">
 <meta property="og:description" content="Full-stack Java, web and Android projects: Jakarta EE, Hibernate, MySQL, JavaScript, Firebase. Open to internships.">
-<meta property="og:image" content="images/og-image.jpg">
+<meta property="og:image" content="%BASE_URL%/images/og-image.jpg">
+<meta property="og:image:alt" content="Amaan Naleem, Software Engineering undergraduate and full-stack Java developer">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="images/og-image.jpg">
+<meta name="twitter:title" content="Amaan Naleem | Software Engineering Undergraduate &amp; Full-Stack Java Developer">
+<meta name="twitter:description" content="Full-stack Java, web and Android projects: Jakarta EE, Hibernate, MySQL, JavaScript, Firebase. Open to internships.">
+<meta name="twitter:image" content="%BASE_URL%/images/og-image.jpg">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Amaan Naleem","jobTitle":"Software Engineering Undergraduate","alumniOf":"Birmingham City University","address":{"@type":"PostalAddress","addressLocality":"Galle","addressCountry":"LK"},"sameAs":["https://github.com/Amaan-Naleem","https://www.linkedin.com/in/amaan-naleem-developer"]}
+{"@context":"https://schema.org","@type":"Person","name":"Amaan Naleem","url":"%BASE_URL%/","image":"%BASE_URL%/images/profile.jpg","jobTitle":"Software Engineering Undergraduate","alumniOf":"Birmingham City University","address":{"@type":"PostalAddress","addressLocality":"Galle","addressCountry":"LK"},"sameAs":["https://github.com/Amaan-Naleem","https://www.linkedin.com/in/amaan-naleem-developer"]}
 </script>
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@1,300;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/index.css">
 </head>
 <body>
@@ -48,6 +54,8 @@
     <li><a href="Admin-SignIn.html" class="nav-admin" rel="nofollow" aria-label="Admin sign in">Admin</a></li>
   </ul>
 </nav>
+
+<noscript><p class="noscript-note">This portfolio loads its projects with JavaScript. Please enable it, or see my work on <a href="https://github.com/Amaan-Naleem">GitHub</a>.</p></noscript>
 
 <main id="main">
 
@@ -94,8 +102,8 @@
         </picture>
       </div>
       <div class="about-accent-box">
-        <span class="big">Final year</span>
-        <small>BSc (Hons) Software Engineering · 2023 – 2026</small>
+        <span class="big" id="accentBig">BSc (Hons)</span>
+        <small id="accentSmall">Software Engineering</small>
       </div>
     </div>
     <div class="about-text reveal reveal-delay-2">
@@ -148,14 +156,14 @@
   <div class="resume-inner">
     <div class="section-header reveal">
       <p class="section-label">My Journey</p>
-      <h2 class="section-title">Education &amp; <em>Experience</em></h2>
+      <h2 class="section-title">My <em>Education</em></h2>
     </div>
-    <div class="resume-grid">
+    <div class="resume-grid single">
       <div class="resume-col reveal">
         <h3>Education</h3>
         <div id="eduList"></div>
       </div>
-      <div class="resume-col reveal reveal-delay-1">
+      <div class="resume-col reveal reveal-delay-1" hidden>
         <h3>Experience</h3>
         <div id="expList"></div>
       </div>
@@ -212,10 +220,10 @@
   <div class="footer-brand">Amaan <span>Naleem</span></div>
   <div class="footer-meta">
     <p class="footer-text">© Amaan Naleem. Designed and built by me.</p>
-    <p class="footer-privacy">This site counts visits anonymously (browser, device type, time zone) and stores contact-form messages so I can reply. No third-party trackers.</p>
+    <p class="footer-privacy">This site counts visits with a random ID (browser, device type, time zone; no IP addresses stored). If you send a message, your name and email are kept with it so I can reply. No third-party trackers.</p>
   </div>
   <div class="footer-socials" id="footerSocials" hidden></div>
-  <a href="Admin-SignIn.html" class="footer-admin" rel="nofollow">Admin sign in</a>
+  <a href="Admin-SignIn.html" class="footer-admin" rel="nofollow">Admin panel · live demo</a>
 </footer>
 
 <button id="back-to-top" aria-label="Back to top">↑</button>

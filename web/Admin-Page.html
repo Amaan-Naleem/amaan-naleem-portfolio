@@ -9,7 +9,7 @@
 <link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;700&family=Cormorant+Garamond:ital@1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/Admin-Page.css">
 </head>
 <body>
@@ -28,25 +28,25 @@
     <nav class="grv-nav">
       <p class="grv-nav-label">Overview</p>
       <button class="grv-nav-item active" data-section="dashboard"><span>◈</span> Dashboard</button>
-      <button class="grv-nav-item" data-section="roadmap"><span>❋</span> Learning Roadmap</button>
+      <button class="grv-nav-item" data-section="roadmap" hidden><span>❋</span> Learning Roadmap</button>
 
       <p class="grv-nav-label">Content</p>
       <button class="grv-nav-item" data-section="projects"><span>▣</span> Projects</button>
       <button class="grv-nav-item" data-section="skills"><span>✎</span> Skills</button>
       <button class="grv-nav-item" data-section="journey"><span>✦</span> Experience &amp; Education</button>
-      <button class="grv-nav-item" data-section="posts"><span>✍</span> Blog Posts</button>
-      <button class="grv-nav-item" data-section="categories"><span>❖</span> Categories &amp; Tags</button>
+      <button class="grv-nav-item" data-section="posts" hidden><span>✍</span> Blog Posts</button>
+      <button class="grv-nav-item" data-section="categories" hidden><span>❖</span> Categories &amp; Tags</button>
 
       <p class="grv-nav-label">Manage</p>
       <button class="grv-nav-item" data-section="users"><span>◉</span> Visitors</button>
       <button class="grv-nav-item" data-section="messages"><span>✉</span> Messages <em class="grv-nav-badge" id="msgBadge"></em></button>
-      <button class="grv-nav-item" data-section="files"><span>▤</span> File Manager</button>
+      <button class="grv-nav-item" data-section="files" hidden><span>▤</span> File Manager</button>
       <button class="grv-nav-item" data-section="resume"><span>▥</span> Resume / CV</button>
       <button class="grv-nav-item" data-section="social"><span>∞</span> Social Links</button>
 
       <p class="grv-nav-label">System</p>
       <button class="grv-nav-item" data-section="settings"><span>⚙</span> Settings</button>
-      <button class="grv-nav-item" data-section="seo"><span>◎</span> SEO</button>
+      <button class="grv-nav-item" data-section="seo" hidden><span>◎</span> SEO</button>
       <button class="grv-nav-item" data-section="activity"><span>≡</span> Activity Log</button>
       <button class="grv-nav-item" data-section="backup"><span>⇩</span> Backup &amp; Export</button>
     </nav>
@@ -104,7 +104,7 @@
           <div class="grv-stat">
             <p class="grv-stat-label">Online now</p>
             <p class="grv-stat-value" id="statOnline">0</p>
-            <p class="grv-stat-note">live · last 90 s</p>
+            <p class="grv-stat-note">live · last 2–3 min</p>
           </div>
         </div>
         <div class="grv-dash-grid">
@@ -115,7 +115,7 @@
             </div>
             <ul class="grv-activity-list" id="dashActivity"></ul>
           </div>
-          <div class="grv-card">
+          <div class="grv-card" hidden>
             <div class="grv-card-head">
               <h4>Roadmap progress</h4>
               <button class="grv-link" data-goto="roadmap">Open →</button>
@@ -460,6 +460,6 @@
 <!-- TOASTS -->
 <div class="grv-toasts" id="toasts"></div>
 
-<script src="assets/js/Admin-Page.js?v=4"></script>
+<script src="assets/js/Admin-Page.js?v=5"></script>
 </body>
 </html>

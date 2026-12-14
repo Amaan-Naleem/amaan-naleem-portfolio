@@ -3,7 +3,10 @@
    panel (MySQL via /api/site) and applies it to the page.
    Anything the admin has not filled in yet falls back to the
    DEFAULTS below, so the page is never empty.
-   Loaded FIRST; the other *-sync.js files listen to "site-data".
+   Loaded FIRST; the other *-sync.js files listen to "site-data"
+   (new content) and "site-state" (loading / waking / ready / error).
+   Projects and skills have NO defaults: while the free-tier server
+   wakes up, the page shows skeleton cards instead of "0 projects".
 ═══════════════════════════════════ */
 (function () {
   const DEFAULTS = {
@@ -22,10 +25,7 @@
         desc: 'Enterprise Java (Jakarta EE, EJB, JMS, JPA), full-stack web development and Android application development.'
       }
     ],
-    experience: [
-      { title: 'Founder', place: 'SŌU MUSC · fragrance brand', period: '', desc: 'Run the brand and designed, built and maintain its website.' },
-      { title: 'Creator', place: 'voidSyntax · programming channel', period: '', desc: 'Make programming content, including animated intros built with HTML Canvas.' }
-    ],
+    experience: [],
     social: [
       { platform: 'GitHub', url: 'https://github.com/Amaan-Naleem' },
       { platform: 'LinkedIn', url: 'https://www.linkedin.com/in/amaan-naleem-developer' },
@@ -61,7 +61,16 @@
   };
 
   let lastStr = '';
-  try { lastStr = localStorage.getItem(CACHE) || ''; window.SITE = JSON.parse(lastStr || '{}'); } catch { window.SITE = {}; }
+  try { lastStr = localStorage.getItem(CACHE) || ''; window.SITE = JSON.parse(lastStr || '{}'); } catch { window.SITE = {}; lastStr = ''; }
+
+  /* 'cached' = showing last visit's copy · 'loading' = first visit, waiting ·
+     'waking' = server is starting up, retrying · 'ready' = fresh from server · 'error' = gave up */
+  function setState(st) {
+    if (window.SITE_STATE === st) return;
+    window.SITE_STATE = st;
+    document.dispatchEvent(new CustomEvent('site-state', { detail: st }));
+  }
+  window.SITE_STATE = lastStr ? 'cached' : 'loading';
 
   function splitName(n) {
     const p = n.trim().split(/\s+/);
@@ -97,27 +106,63 @@
 
     /* CV buttons appear only when a CV is uploaded in Admin → CV */
     document.querySelectorAll('[data-cv]').forEach(el => { el.hidden = !(window.SITE || {}).hasCv; });
+
+    /* the gold badge on the photo follows the first education entry */
+    const edu = window.siteGet('education')[0];
+    const big = $('#accentBig'), small = $('#accentSmall');
+    if (edu && big && small) {
+      const parts = String(edu.period || '').split('·').map(x => x.trim()).filter(Boolean);
+      const extra = parts.length > 1 ? parts.pop() : '';
+      const m = String(edu.title || '').match(/^(BSc|BEng|MSc|HND|Diploma)(\s*\(Hons\))?/i);
+      big.textContent = extra || (m ? m[0] : 'Studying');
+      small.textContent = [String(edu.title || '').replace(m ? m[0] : '', '').trim(), parts.join(' · ')].filter(Boolean).join(' · ');
+    }
   }
 
+  let retries = 0, retryTimer = null, loading = false;
+
   async function load() {
+    if (loading) return;
+    loading = true;
+    clearTimeout(retryTimer);
+    /* if the first answer is slow, the free-tier server is probably waking up */
+    const slow = setTimeout(() => { if (window.SITE_STATE === 'loading') setState('waking'); }, 2500);
     try {
       const r = await fetch('api/site', { cache: 'no-cache' });     // revalidates with the ETag → 304 when unchanged
-      if (!r.ok) return;
+      if (!r.ok) throw new Error('HTTP ' + r.status);
       const txt = await r.text();
+      const data = JSON.parse(txt);
+      retries = 0;
+      setState('ready');
       if (txt === lastStr) return;
       lastStr = txt;
-      window.SITE = JSON.parse(txt);
+      window.SITE = data;
       try { localStorage.setItem(CACHE, txt); } catch {}
       apply();
       document.dispatchEvent(new CustomEvent('site-data'));
-    } catch {}
+    } catch {
+      /* server asleep, starting or briefly down: retry with back-off for about 2 minutes */
+      if (window.SITE_STATE !== 'ready' && window.SITE_STATE !== 'cached') {
+        if (retries < 12) {
+          setState('waking');
+          retryTimer = setTimeout(load, Math.min(15000, 2000 + retries * 1500));
+          retries++;
+        } else {
+          setState('error');
+        }
+      }
+    } finally {
+      clearTimeout(slow);
+      loading = false;
+    }
   }
+  window.reloadSite = () => { retries = 0; setState(lastStr ? 'cached' : 'loading'); load(); };
 
   apply();                                       // instant: cache or defaults
   load();                                        // then the truth from the server
-  /* keep the page in sync with the admin panel: re-check every 20 s while visible
+  /* keep the page in sync with the admin panel: re-check every 60 s while visible
      (cheap: the server answers 304 Not Modified when nothing changed) */
-  setInterval(() => { if (!document.hidden) load(); }, 20000);
+  setInterval(() => { if (!document.hidden) load(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
   window.addEventListener('storage', e => { if (e.key === 'site-updated') load(); });   // admin saved in another tab
   window.addEventListener('pageshow', e => { if (e.persisted) load(); });
@@ -148,6 +193,6 @@
   let firstVisit = true;
   try { firstVisit = !sessionStorage.getItem('visit-sent'); sessionStorage.setItem('visit-sent', '1'); } catch {}
   track(firstVisit ? 'visit' : 'ping');
-  setInterval(() => { if (!document.hidden) track('ping'); }, 45000);
+  setInterval(() => { if (!document.hidden) track('ping'); }, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) track('ping'); });
 })();

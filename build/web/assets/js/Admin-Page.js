@@ -10,6 +10,7 @@ const LEGACY_KEY = "grv-admin-data";
 const LOCAL_KEY = "grv-admin-fallback";      // used only when the server cannot be reached
 const PUBLIC_KEYS = ["settings", "projects", "skills", "social", "education", "experience"];
 let localMode = false;
+let demoMode = false;                        // read-only demo session (server tells us via /api/admin/live)
 
 /* ---------------- default state (empty — no demo data) ---------------- */
 const defaults = () => ({
@@ -65,6 +66,12 @@ async function saveNow() {
   try {
     const r = await xfetch("api/admin/site", { method: "POST", headers: HDR, body: JSON.stringify(state) }, 60000);
     if (r.status === 401) { unauthorised(); return false; }
+    if (r.status === 403) {
+      const j = await r.json().catch(() => ({}));
+      toast(j.message || "Not allowed", "!");
+      if (j.demo) { demoMode = true; showDemoBar(); revertFromServer(); }
+      return false;
+    }
     if (!r.ok) { toast("Save failed (server " + r.status + ") — image too large? Not saved to the database", "!"); return false; }
     let j;
     try { j = await r.json(); } catch { toast("Save failed — bad server response. Not saved to the database", "!"); return false; }
@@ -101,11 +108,39 @@ function saveLocal() {
 
 async function act(action, data = {}) {
   if (localMode) return;
+  if (demoMode && action === "log") return;          // demo: nothing is written, not even log lines
   try {
     const r = await xfetch("api/admin/action", { method: "POST", headers: HDR, body: JSON.stringify({ action, ...data }) });
     if (r.status === 401) return unauthorised();
+    if (r.status === 403) toast("Demo mode is read-only. Nothing was changed.", "!");
   } catch {}
   await refreshLive();
+}
+
+/* demo: after a refused save, put the screen back to what the database really holds */
+async function revertFromServer() {
+  try {
+    const r = await xfetch("api/admin/site", { cache: "no-store" }, 20000);
+    if (!r.ok) return;
+    const data = await r.json();
+    state = { ...defaults(), ...data };
+    state.settings = { ...defaults().settings, ...(data.settings || {}) };
+    state.seo = { ...defaults().seo, ...(data.seo || {}) };
+    renderAll();
+  } catch {}
+}
+
+function showDemoBar() {
+  if (document.getElementById("demoBar")) return;
+  const bar = document.createElement("div");
+  bar.id = "demoBar";
+  bar.className = "grv-demo-bar";
+  bar.setAttribute("role", "status");
+  bar.innerHTML = `<strong>Read-only demo</strong><span>Counts are real · visitor and message details are hidden · changes are not saved</span><a href="index.html">← Back to portfolio</a>`;
+  document.body.prepend(bar);
+  document.body.classList.add("is-demo");
+  const hello = document.querySelector(".grv-hero-title");
+  if (hello) hello.innerHTML = `Good <span id="heroDaypart">day</span>, visitor.`;
 }
 
 async function refreshLive() {
@@ -117,6 +152,7 @@ async function refreshLive() {
     if (txt === liveStr) { tickTimes(); return; }
     liveStr = txt;
     live = JSON.parse(txt);
+    if (live.demo && !demoMode) { demoMode = true; showDemoBar(); }
     renderLive();
   } catch {}
 }
@@ -468,10 +504,10 @@ function renderSkills() {
   const sorted = [...state.skills].sort((a, b) => (Number(a.order) || 1e9) - (Number(b.order) || 1e9));
   $("#skillList").innerHTML = sorted.map(s => `
     <li data-id="${s.id}">
-      <div class="grv-skill-name">${esc(s.name)}<small>${esc([s.category, s.note].filter(Boolean).join(" · "))}</small></div>
-      <div class="grv-progress"><div class="grv-progress-fill" style="width:${Number(s.level) || 0}%"></div></div>
+      <div class="grv-skill-name">${esc(s.name)}<small>${esc(s.note || "")}</small></div>
+      <div class="grv-skill-cat">${esc(s.category || "Other")}</div>
       <div class="grv-skill-right">
-        <span class="grv-skill-bar-pct">${s.level != null && s.level !== "" ? s.level + "%" : "—"}</span>
+        <span class="grv-skill-bar-pct">#${esc(String(s.order ?? "—"))}</span>
         <button class="grv-icon-btn" data-act="edit" title="Edit">✎</button>
         <button class="grv-icon-btn" data-act="del" title="Delete">✕</button>
       </div>
@@ -497,13 +533,11 @@ function skillModal(skill) {
   const nextOrder = state.skills.length ? Math.max(...state.skills.map(s => Number(s.order) || 0)) + 1 : 1;
   openModal(isNew ? "Add skill" : "Edit skill", [
     { key: "name", label: "Skill name", value: skill?.name || "" },
-    { key: "level", label: "Skill percentage", type: "range", value: skill?.level ?? 60 },
     { key: "category", label: "Category (optional)", value: skill?.category || "", placeholder: "Frontend, Backend, Tools…" },
     { key: "order", label: "Display order (optional)", type: "number", value: skill?.order ?? nextOrder },
     { key: "note", label: "Note (optional)", value: skill?.note || "" }
   ], v => {
     if (!v.name) return toast("Name is required", "!");
-    v.level = Math.min(100, Math.max(0, Number(v.level) || 0));
     v.order = v.order === "" ? nextOrder : Number(v.order);
     if (isNew) {
       state.skills.push({ id: uid(), ...v });
@@ -1154,7 +1188,7 @@ boot();
 
 /* ---------------- sign out ---------------- */
 document.getElementById("logoutBtn")?.addEventListener("click", async () => {
-  try { await saveNow(); } catch {}
+  if (!demoMode) { try { await saveNow(); } catch {} }
   try { await xfetch("api/admin/logout", { method: "POST", headers: HDR }); } catch {}
   location.replace("Admin-SignIn.html");
 });

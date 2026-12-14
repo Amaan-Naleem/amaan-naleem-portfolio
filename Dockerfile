@@ -20,5 +20,10 @@ RUN mkdir -p classes \
  && rm -rf /build
 
 WORKDIR /usr/local/tomcat
+
+# Render's free instance has 512 MB: keep the JVM small and start fast
+ENV CATALINA_OPTS="-Xms64m -Xmx320m -XX:+UseSerialGC -Djava.security.egd=file:/dev/./urandom"
+
 EXPOSE 8080
-CMD ["catalina.sh", "run"]
+# listen on $PORT when the host provides one (Render does), otherwise 8080
+CMD ["sh", "-c", "sed -i \"s/port=\\\"8080\\\"/port=\\\"${PORT:-8080}\\\"/\" conf/server.xml && exec catalina.sh run"]

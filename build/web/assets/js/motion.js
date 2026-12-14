@@ -3,7 +3,8 @@
    Used by index.html and Admin-SignIn.html.
    • Cursor only on mouse/trackpad devices, never on touch.
    • Nothing animates when the user prefers reduced motion.
-   • The leaf loop pauses while the tab is hidden.
+   • The leaf loop pauses while the tab is hidden; the cursor loop
+     runs only while the follower is moving.
 ═══════════════════════════════════════ */
 (function () {
   const mq = q => (window.matchMedia ? window.matchMedia(q).matches : false);
@@ -19,17 +20,19 @@
       follower.remove();
     } else {
       document.documentElement.classList.add('has-cursor');
-      let mx = -100, my = -100, fx = -100, fy = -100;
-      document.addEventListener('mousemove', e => {
-        mx = e.clientX; my = e.clientY;
-        cursor.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
-      }, { passive: true });
-      (function loop() {
+      let mx = -100, my = -100, fx = -100, fy = -100, raf = 0;
+      /* the follower only animates while it is catching up — no endless loop when the mouse is still */
+      function loop() {
         fx += (mx - fx) * 0.12;
         fy += (my - fy) * 0.12;
         follower.style.transform = `translate(${fx}px, ${fy}px) translate(-50%, -50%)`;
-        requestAnimationFrame(loop);
-      })();
+        raf = (Math.abs(mx - fx) > 0.3 || Math.abs(my - fy) > 0.3) && !document.hidden ? requestAnimationFrame(loop) : 0;
+      }
+      document.addEventListener('mousemove', e => {
+        mx = e.clientX; my = e.clientY;
+        cursor.style.transform = `translate(${mx}px, ${my}px) translate(-50%, -50%)`;
+        if (!raf) raf = requestAnimationFrame(loop);
+      }, { passive: true });
       /* event delegation → also works for cards rendered later */
       const HOVER = 'a, button, input, textarea, label, .project-card, .skill-chip, .check-wrap';
       document.addEventListener('mouseover', e => {

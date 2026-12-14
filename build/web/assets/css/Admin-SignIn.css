@@ -182,7 +182,7 @@ body::after {
 }
 
 .brand-tagline {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Playfair Display', serif;
   font-size: 1.2rem; font-style: italic;
   color: var(--mist); font-weight: 300;
   line-height: 1.6;
@@ -238,7 +238,7 @@ body::after {
 }
 @keyframes quoteFade { to { opacity: 1; } }
 .brand-quote p {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Playfair Display', serif;
   font-size: 1rem; font-style: italic;
   color: var(--mist); line-height: 1.7;
   margin-bottom: 0.5rem;
@@ -694,3 +694,22 @@ html.has-cursor body, html.has-cursor a, html.has-cursor button { cursor: none; 
 html.has-cursor input { cursor: text; }
 #signinForm { display: block; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+/* ═══════════════════════════════════════
+   READ-ONLY DEMO
+═══════════════════════════════════════ */
+.demo-box { margin-top: 1.5rem; text-align: center; }
+.demo-divider {
+  display: flex; align-items: center; gap: .9rem; margin-bottom: 1rem;
+  color: var(--stone); font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+}
+.demo-divider::before, .demo-divider::after { content: ""; flex: 1; height: 1px; background: rgba(200, 217, 192, .2); }
+.demo-text { margin: 0 0 1rem; font-size: .82rem; line-height: 1.6; color: var(--mist); }
+.demo-text strong { color: var(--cream); font-weight: 500; }
+.btn-demo {
+  width: 100%; padding: .95rem 1.25rem; border-radius: 12px; cursor: pointer;
+  background: transparent; color: var(--gold); border: 1px solid rgba(201, 169, 110, .55);
+  font: 500 .9rem 'DM Sans', sans-serif; letter-spacing: .04em;
+  transition: background .3s var(--transition), color .3s var(--transition), transform .3s var(--transition);
+}
+.btn-demo:hover { background: var(--gold); color: var(--forest); transform: translateY(-2px); }
+.btn-demo:disabled { opacity: .6; cursor: progress; transform: none; }

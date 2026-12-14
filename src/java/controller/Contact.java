@@ -10,6 +10,7 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import model.Notifier;
 import model.RateLimiter;
 import model.Util;
 import org.hibernate.Session;
@@ -69,6 +70,7 @@ public class Contact extends HttpServlet {
                 }
                 Api.log(s, "message", "New message from " + name + (subject.isEmpty() ? "" : " — " + subject));
                 tx.commit();
+                Notifier.newMessage(name, email, subject, message);   // email me (if configured)
                 r.addProperty("status", true);
             } catch (Exception e) {
                 tx.rollback();

@@ -1,7 +1,8 @@
 /* ═══════════════════════════════════
    PROJECTS — renders the project cards from the admin data
-   (or the defaults in site-sync.js), the category filter
-   and the Total Projects counter.
+   (database only), the category filter and the counter.
+   While the server is still answering (first visit / waking up
+   from sleep) it shows skeleton cards instead of "0 projects".
 ═══════════════════════════════════ */
 (function () {
   const grid = document.getElementById('projectsGrid');
@@ -102,17 +103,54 @@
     applyFilter();
   });
 
+  const skeleton = n => Array.from({ length: n }, (_, i) => `
+      <div class="project-card skeleton-card${i === 0 ? ' featured' : ''}" aria-hidden="true">
+        <div class="project-thumb sk-block"></div>
+        <div class="project-body">
+          <div class="sk-line sk-title"></div>
+          <div class="sk-line"></div>
+          <div class="sk-line sk-short"></div>
+          <div class="sk-tags"><span></span><span></span><span></span></div>
+        </div>
+      </div>`).join('');
+
+  function waitingNote(st) {
+    if (st === 'error') {
+      return `<p class="projects-empty" role="status">The server is not answering right now.
+        <button type="button" class="link-btn" data-retry>Try again</button> or see my work on
+        <a href="https://github.com/Amaan-Naleem" target="_blank" rel="noopener">GitHub</a>.</p>`;
+    }
+    return `<p class="projects-wait" role="status">${st === 'waking'
+      ? 'Waking up the server (free hosting sleeps when idle). This can take up to a minute…'
+      : 'Loading projects…'}</p>`;
+  }
+
   function render(live) {
     const projects = window.siteGet('projects');
+    const st = window.SITE_STATE;
+    const waiting = !projects.length && (st === 'loading' || st === 'waking' || st === 'error');
+    grid.classList.toggle('is-loading', waiting && st !== 'error');
+    grid.setAttribute('aria-busy', String(waiting && st !== 'error'));
+    if (waiting) {
+      grid.innerHTML = waitingNote(st) + (st === 'error' ? '' : skeleton(3));
+      if (counter) counter.textContent = '…';
+      if (filterBar) filterBar.hidden = true;
+      return;
+    }
     grid.innerHTML = projects.length
       ? projects.map((p, i) => cardHTML(p, i, live)).join('')
-      : '<p class="projects-empty">Projects are on their way.</p>';
+      : '<p class="projects-empty">New projects are being added. Meanwhile, see my work on <a href="https://github.com/Amaan-Naleem" target="_blank" rel="noopener">GitHub</a>.</p>';
     if (counter) counter.textContent = projects.length;
     renderFilters(projects);
     applyFilter();
     if (!live) document.dispatchEvent(new CustomEvent('reveal-refresh'));
   }
 
+  grid.addEventListener('click', e => {
+    if (e.target.closest('[data-retry]') && window.reloadSite) window.reloadSite();
+  });
+
   document.addEventListener('site-data', () => render(true));
+  document.addEventListener('site-state', () => render(true));
   render(false);
 })();

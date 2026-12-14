@@ -16,13 +16,12 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import org.hibernate.Session;
 import org.hibernate.criterion.Order;
-import org.hibernate.criterion.Restrictions;
 
 /** Admin only: real visitors, messages, activity and counters. The admin page polls this. */
 @WebServlet(name = "AdminLive", urlPatterns = {"/api/admin/live"})
 public class AdminLive extends HttpServlet {
 
-    private static final long ONLINE_MS = 90_000L;
+    private static final long ONLINE_MS = 150_000L;   // visitors ping every 60 s
 
     @Override
     @SuppressWarnings("unchecked")
@@ -30,7 +29,9 @@ public class AdminLive extends HttpServlet {
         if (!Api.requireAdmin(req, res)) {
             return;
         }
+        boolean demo = Api.isDemo(req);           // demo: counts are real, personal details are hidden
         JsonObject out = new JsonObject();
+        out.addProperty("demo", demo);
         Session s = HibernateUtil.getSessionFactory().openSession();
         try {
             long now = System.currentTimeMillis();
@@ -56,12 +57,13 @@ public class AdminLive extends HttpServlet {
             for (Visitor v : vs) {
                 JsonObject o = new JsonObject();
                 o.addProperty("id", v.getId());
-                o.addProperty("name", v.getName() == null || v.getName().isEmpty() ? "Visitor #" + v.getId() : v.getName());
-                o.addProperty("email", v.getEmail() == null ? "" : v.getEmail());
+                boolean named = v.getName() != null && !v.getName().isEmpty();
+                o.addProperty("name", demo || !named ? "Visitor #" + v.getId() : v.getName());
+                o.addProperty("email", demo || v.getEmail() == null ? "" : v.getEmail());
                 o.addProperty("device", v.getDevice());
                 o.addProperty("browser", v.getBrowser());
                 o.addProperty("timezone", v.getTimezone() == null ? "" : v.getTimezone());
-                o.addProperty("referrer", v.getReferrer() == null ? "" : v.getReferrer());
+                o.addProperty("referrer", demo || v.getReferrer() == null ? "" : v.getReferrer());
                 o.addProperty("visits", v.getVisits());
                 o.addProperty("firstSeen", v.getFirstSeen().getTime());
                 o.addProperty("lastSeen", v.getLastSeen().getTime());
@@ -75,10 +77,10 @@ public class AdminLive extends HttpServlet {
             for (ContactMessage m : ms) {
                 JsonObject o = new JsonObject();
                 o.addProperty("id", m.getId());
-                o.addProperty("from", m.getName());
-                o.addProperty("email", m.getEmail());
-                o.addProperty("subject", m.getSubject() == null ? "" : m.getSubject());
-                o.addProperty("body", m.getBody());
+                o.addProperty("from", demo ? "Hidden in demo" : m.getName());
+                o.addProperty("email", demo ? "" : m.getEmail());
+                o.addProperty("subject", demo || m.getSubject() == null ? "" : m.getSubject());
+                o.addProperty("body", demo ? "Message content is hidden in the demo." : m.getBody());
                 o.addProperty("read", m.isRead());
                 o.addProperty("ts", m.getCreatedAt().getTime());
                 ma.add(o);
@@ -91,7 +93,7 @@ public class AdminLive extends HttpServlet {
                 JsonObject o = new JsonObject();
                 o.addProperty("id", a.getId());
                 o.addProperty("type", a.getType());
-                o.addProperty("msg", a.getMessage());
+                o.addProperty("msg", demo ? maskActivity(a) : a.getMessage());
                 o.addProperty("ts", a.getCreatedAt().getTime());
                 aa.add(o);
             }
@@ -100,5 +102,17 @@ public class AdminLive extends HttpServlet {
             s.close();
         }
         Api.json(res, out);
+    }
+
+    /** Activity lines can contain names of people who sent messages. */
+    private static String maskActivity(ActivityLog a) {
+        String m = a.getMessage() == null ? "" : a.getMessage();
+        if ("message".equals(a.getType())) {
+            return "New message received";
+        }
+        if ("visit".equals(a.getType()) && m.contains(" came back")) {
+            return "A visitor came back";
+        }
+        return m;
     }
 }

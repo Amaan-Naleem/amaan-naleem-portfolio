@@ -14,9 +14,21 @@
     const strip = document.querySelector('.tech-strip');
     if (strip) strip.hidden = !list.length;
     if (!list.length) {
-      wrap.innerHTML = '<p class="projects-empty">Skills are on their way.</p>';
+      const st = window.SITE_STATE;
+      if (st === 'loading' || st === 'waking') {
+        wrap.setAttribute('aria-busy', 'true');
+        wrap.innerHTML = Array.from({ length: 3 }, () => `
+          <div class="skill-group skeleton-card" aria-hidden="true">
+            <div class="sk-line sk-title"></div>
+            <div class="sk-tags"><span></span><span></span><span></span><span></span></div>
+          </div>`).join('');
+      } else {
+        wrap.removeAttribute('aria-busy');
+        wrap.innerHTML = '<p class="projects-empty">Skills will appear here shortly.</p>';
+      }
       return;
     }
+    wrap.removeAttribute('aria-busy');
     const groups = new Map();
     list.forEach(s => {
       const g = (s.category || 'Other').trim() || 'Other';
@@ -40,5 +52,6 @@
   }
 
   document.addEventListener('site-data', render);
+  document.addEventListener('site-state', render);
   render();
 })();

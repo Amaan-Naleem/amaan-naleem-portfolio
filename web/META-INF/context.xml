@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Tomcat only (the Docker / Render build). GlassFish ignores this file.
+    SameSite=Strict on the session cookie: other sites can never send requests with the admin session.
+-->
+<Context>
+    <CookieProcessor className="org.apache.tomcat.util.http.Rfc6265CookieProcessor" sameSiteCookies="strict"/>
+</Context>

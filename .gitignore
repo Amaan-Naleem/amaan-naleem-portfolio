@@ -1,0 +1,19 @@
+# build output
+build/
+dist/
+*.class
+*.war
+
+# NetBeans private settings (paths and passwords for your machine)
+nbproject/private/
+
+# secrets
+.env
+*.env
+*.sql
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

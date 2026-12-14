@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE hibernate-configuration PUBLIC "-//Hibernate/Hibernate Configuration DTD 3.0//EN" "http://hibernate.sourceforge.net/hibernate-configuration-3.0.dtd">
 <!--
-    No credentials live in this file.
-    URL / user / password come from environment variables (see HibernateUtil):
-      DB_URL, DB_USER, DB_PASSWORD            (local)
-      MYSQLHOST, MYSQLPORT, MYSQLDATABASE,
-      MYSQLUSER, MYSQLPASSWORD                (Railway)
+    No credentials live in this file. The URL below is only the local default.
+    HibernateUtil overrides it from environment variables:
+      DB_URL, DB_USER, DB_PASSWORD                          (any host, full JDBC URL)
+      DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD,
+      DB_SSL_MODE (default VERIFY_IDENTITY)                 (hosted, e.g. TiDB Cloud)
 -->
 <hibernate-configuration>
     <session-factory>
