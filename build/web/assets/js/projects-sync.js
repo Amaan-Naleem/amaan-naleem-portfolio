@@ -1,0 +1,118 @@
+/* ═══════════════════════════════════
+   PROJECTS — renders the project cards from the admin data
+   (or the defaults in site-sync.js), the category filter
+   and the Total Projects counter.
+═══════════════════════════════════ */
+(function () {
+  const grid = document.getElementById('projectsGrid');
+  const counter = document.getElementById('projectCount');
+  const filterBar = document.getElementById('projectFilters');
+  if (!grid) return;
+
+  const esc = window.escHTML;
+  const imgSrc = u => (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u || '') ? u : window.safeUrl(u));
+  const slug = t => String(t || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'project';
+  const toList = v => Array.isArray(v) ? v : String(v || '').split(/[\n,]/).map(t => t.trim()).filter(Boolean);
+  let active = 'all';
+
+  const ICON_GH = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+  const ICON_LIVE = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>';
+
+  /* when a project has no screenshot: a small "editor window" built from its own data */
+  function codeThumb(p, tags) {
+    const stack = tags.slice(0, 4).map(t => `<span class="tc-str">"${esc(t)}"</span>`).join(', ');
+    return `
+      <div class="thumb-code" aria-hidden="true">
+        <div class="tc-bar"><i></i><i></i><i></i><span>${esc(slug(p.title))}</span></div>
+        <pre class="tc-body"><span class="tc-key">project</span>: <span class="tc-str">"${esc(p.title)}"</span>
+<span class="tc-key">type</span>:    <span class="tc-str">"${esc(p.category || 'Project')}"</span>
+<span class="tc-key">stack</span>:   [${stack}]</pre>
+        <span class="tc-icon">${esc(p.icon || '✦')}</span>
+      </div>`;
+  }
+
+  function cardHTML(p, i, live) {
+    const featured = !!p.featured;
+    const delay = i % 3 === 1 ? ' reveal-delay-1' : i % 3 === 2 ? ' reveal-delay-2' : '';
+    const anim = live ? ' reveal visible' : ' reveal' + delay;
+    const bg = 'pt-' + ((i % 5) + 1);
+    const github = window.safeUrl(p.github);
+    const demo = window.safeUrl(p.demo || p.link);
+    const img = p.img ? imgSrc(p.img) : '';
+    const tags = toList(p.tags);
+    const points = toList(p.highlights).slice(0, featured ? 4 : 3);
+    const cat = slug(p.category || 'project');
+
+    return `
+      <article class="project-card${featured ? ' featured' : ''}${anim}" data-cat="${esc(cat)}">
+        <div class="project-thumb">
+          <div class="project-thumb-bg ${bg}"></div>
+          ${img
+            ? `<img class="project-thumb-img" src="${esc(img)}" alt="${esc(p.title)} interface" loading="lazy" decoding="async">`
+            : codeThumb(p, tags)}
+          <span class="project-tag">${featured ? '★ ' : ''}${esc(p.category || 'Project')}</span>
+        </div>
+        <div class="project-body">
+          <h3 class="project-title">${esc(p.title)}</h3>
+          <p class="project-desc">${esc(p.desc || '')}</p>
+          ${points.length ? `<ul class="project-points">${points.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+          <div class="project-stack" aria-label="Technologies">
+            ${tags.map(t => `<span class="stack-tag">${esc(t)}</span>`).join('')}
+          </div>
+          ${github || demo ? `<div class="project-links">
+            ${github ? `<a href="${esc(github)}" class="project-link" target="_blank" rel="noopener">${ICON_GH}<span>Source code</span><span class="visually-hidden"> for ${esc(p.title)} on GitHub</span></a>` : ''}
+            ${demo ? `<a href="${esc(demo)}" class="project-link project-link-alt" target="_blank" rel="noopener">${ICON_LIVE}<span>Live demo</span><span class="visually-hidden"> of ${esc(p.title)}</span></a>` : ''}
+          </div>` : ''}
+        </div>
+      </article>`;
+  }
+
+  function applyFilter() {
+    grid.querySelectorAll('.project-card').forEach(c => {
+      c.hidden = active !== 'all' && c.dataset.cat !== active;
+    });
+    grid.classList.toggle('is-filtered', active !== 'all');
+    if (filterBar) filterBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === active)));
+  }
+
+  function renderFilters(projects) {
+    if (!filterBar) return;
+    const cats = new Map();
+    projects.forEach(p => { const n = (p.category || 'Project').trim() || 'Project'; cats.set(slug(n), n); });
+    if (cats.size < 2) { filterBar.hidden = true; active = 'all'; return; }
+    if (active !== 'all' && !cats.has(active)) active = 'all';
+    filterBar.hidden = false;
+    filterBar.innerHTML = `<button type="button" data-cat="all">All</button>` +
+      [...cats].map(([k, n]) => `<button type="button" data-cat="${esc(k)}">${esc(n)}</button>`).join('');
+  }
+
+  /* a broken screenshot falls back to the editor-window thumbnail */
+  grid.addEventListener('error', e => {
+    const img = e.target;
+    if (!img.classList || !img.classList.contains('project-thumb-img')) return;
+    const card = img.closest('.project-card');
+    const p = window.siteGet('projects').find(x => x.title + ' interface' === img.alt);
+    if (p && card) img.outerHTML = codeThumb(p, toList(p.tags)); else img.remove();
+  }, true);
+
+  if (filterBar) filterBar.addEventListener('click', e => {
+    const b = e.target.closest('button[data-cat]');
+    if (!b) return;
+    active = b.dataset.cat;
+    applyFilter();
+  });
+
+  function render(live) {
+    const projects = window.siteGet('projects');
+    grid.innerHTML = projects.length
+      ? projects.map((p, i) => cardHTML(p, i, live)).join('')
+      : '<p class="projects-empty">Projects are on their way.</p>';
+    if (counter) counter.textContent = projects.length;
+    renderFilters(projects);
+    applyFilter();
+    if (!live) document.dispatchEvent(new CustomEvent('reveal-refresh'));
+  }
+
+  document.addEventListener('site-data', () => render(true));
+  render(false);
+})();

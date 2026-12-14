@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin | Amaan Naleem</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=DM+Sans:wght@400;500;700&family=Cormorant+Garamond:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/Admin-Page.css">
+</head>
+<body>
+
+<div id="bootBanner" hidden></div>
+<div class="grv-app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="grv-sidebar" id="sidebar">
+    <div class="grv-brand">
+      <span class="grv-brand-leaf">✦</span>
+      <h1>Amaan <span>.</span></h1>
+      <p>admin studio</p>
+    </div>
+
+    <nav class="grv-nav">
+      <p class="grv-nav-label">Overview</p>
+      <button class="grv-nav-item active" data-section="dashboard"><span>◈</span> Dashboard</button>
+      <button class="grv-nav-item" data-section="roadmap"><span>❋</span> Learning Roadmap</button>
+
+      <p class="grv-nav-label">Content</p>
+      <button class="grv-nav-item" data-section="projects"><span>▣</span> Projects</button>
+      <button class="grv-nav-item" data-section="skills"><span>✎</span> Skills</button>
+      <button class="grv-nav-item" data-section="journey"><span>✦</span> Experience &amp; Education</button>
+      <button class="grv-nav-item" data-section="posts"><span>✍</span> Blog Posts</button>
+      <button class="grv-nav-item" data-section="categories"><span>❖</span> Categories &amp; Tags</button>
+
+      <p class="grv-nav-label">Manage</p>
+      <button class="grv-nav-item" data-section="users"><span>◉</span> Visitors</button>
+      <button class="grv-nav-item" data-section="messages"><span>✉</span> Messages <em class="grv-nav-badge" id="msgBadge"></em></button>
+      <button class="grv-nav-item" data-section="files"><span>▤</span> File Manager</button>
+      <button class="grv-nav-item" data-section="resume"><span>▥</span> Resume / CV</button>
+      <button class="grv-nav-item" data-section="social"><span>∞</span> Social Links</button>
+
+      <p class="grv-nav-label">System</p>
+      <button class="grv-nav-item" data-section="settings"><span>⚙</span> Settings</button>
+      <button class="grv-nav-item" data-section="seo"><span>◎</span> SEO</button>
+      <button class="grv-nav-item" data-section="activity"><span>≡</span> Activity Log</button>
+      <button class="grv-nav-item" data-section="backup"><span>⇩</span> Backup &amp; Export</button>
+    </nav>
+
+    <div class="grv-sidebar-foot">
+      <div class="grv-avatar">
+           <img id="sideAvatar" src="images/profile-side.webp" alt="Profile">
+      </div>
+      <div>
+        <strong id="sideName">Amaan Naleem</strong>
+        <small>Software Engineering Student</small>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="grv-main">
+
+    <header class="grv-topbar">
+      <button class="grv-burger" id="burger" aria-label="Toggle menu">☰</button>
+      <h2 id="topbarTitle">Dashboard</h2>
+      <div class="grv-topbar-right">
+        <span class="grv-date" id="topbarDate"></span>
+        <a class="grv-btn grv-btn-ghost" href="index.html" target="_blank" rel="noopener">↗ View site</a>
+        <button class="grv-btn grv-btn-ghost" id="exportQuick">⇩ Export</button>
+        <button class="grv-btn grv-btn-ghost" id="logoutBtn">⏻ Sign out</button>
+      </div>
+    </header>
+
+    <main class="grv-content">
+
+      <!-- DASHBOARD -->
+      <section class="grv-section active" id="section-dashboard">
+        <div class="grv-hero">
+          <p class="grv-hero-eyebrow">Portfolio overview</p>
+          <h3 class="grv-hero-title">Good <span id="heroDaypart">day</span>, Amaan.</h3>
+          <p class="grv-hero-sub" id="heroSub"></p>
+        </div>
+        <div class="grv-stats">
+          <div class="grv-stat">
+            <p class="grv-stat-label">Projects</p>
+            <p class="grv-stat-value" id="statProjects">0</p>
+            <p class="grv-stat-note">live count</p>
+          </div>
+          <div class="grv-stat">
+            <p class="grv-stat-label">Visitors</p>
+            <p class="grv-stat-value" id="statUsers">0</p>
+            <p class="grv-stat-note">unique people</p>
+          </div>
+          <div class="grv-stat">
+            <p class="grv-stat-label">Views</p>
+            <p class="grv-stat-value" id="statViews">0</p>
+            <p class="grv-stat-note">total visits</p>
+          </div>
+          <div class="grv-stat">
+            <p class="grv-stat-label">Online now</p>
+            <p class="grv-stat-value" id="statOnline">0</p>
+            <p class="grv-stat-note">live · last 90 s</p>
+          </div>
+        </div>
+        <div class="grv-dash-grid">
+          <div class="grv-card">
+            <div class="grv-card-head">
+              <h4>Recent activity</h4>
+              <button class="grv-link" data-goto="activity">View all →</button>
+            </div>
+            <ul class="grv-activity-list" id="dashActivity"></ul>
+          </div>
+          <div class="grv-card">
+            <div class="grv-card-head">
+              <h4>Roadmap progress</h4>
+              <button class="grv-link" data-goto="roadmap">Open →</button>
+            </div>
+            <div class="grv-progress-wrap">
+              <div class="grv-progress"><div class="grv-progress-fill" id="dashRoadmapFill"></div></div>
+              <p class="grv-progress-text" id="dashRoadmapText">0% complete</p>
+            </div>
+            <ul class="grv-mini-list" id="dashRoadmapNext"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROADMAP -->
+      <section class="grv-section" id="section-roadmap">
+        <div class="grv-section-head">
+          <div>
+            <h3>Learning Roadmap</h3>
+            <p>Step 0 → Step 24 · track your growth</p>
+          </div>
+          <button class="grv-btn" id="addStepBtn">+ Add step</button>
+        </div>
+        <div class="grv-card grv-roadmap-summary">
+          <div class="grv-progress-wrap">
+            <div class="grv-progress"><div class="grv-progress-fill" id="roadmapFill"></div></div>
+            <p class="grv-progress-text" id="roadmapText">0 of 0 steps completed</p>
+          </div>
+          <div class="grv-filter-row" id="roadmapFilters">
+            <button class="grv-chip active" data-filter="all">All</button>
+            <button class="grv-chip" data-filter="Not Started">Not started</button>
+            <button class="grv-chip" data-filter="In Progress">In progress</button>
+            <button class="grv-chip" data-filter="Completed">Completed</button>
+          </div>
+        </div>
+        <div class="grv-roadmap-grid" id="roadmapGrid"></div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section class="grv-section" id="section-projects">
+        <div class="grv-section-head">
+          <div>
+            <h3>Projects</h3>
+            <p>Manage portfolio work — changes reflect instantly</p>
+          </div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button class="grv-btn" id="importProjectsBtn" type="button" style="background:transparent;color:inherit;border:1px solid currentColor">⤒ Upload projects (.json)</button>
+            <input type="file" id="projectsFileInput" accept=".json,application/json" hidden>
+            <button class="grv-btn" id="addProjectBtn">+ New project</button>
+          </div>
+        </div>
+        <div class="grv-project-grid" id="projectGrid"></div>
+        <div class="grv-empty" id="projectEmpty">
+          <p class="grv-empty-mark">✦</p>
+          <p>No projects yet. Add your first project to see it on the portfolio.</p>
+        </div>
+      </section>
+
+      <!-- SKILLS -->
+      <section class="grv-section" id="section-skills">
+        <div class="grv-section-head">
+          <div>
+            <h3>Skills</h3>
+            <p>Progress bars update live</p>
+          </div>
+          <button class="grv-btn" id="addSkillBtn">+ Add skill</button>
+        </div>
+        <div class="grv-card">
+          <ul class="grv-skill-list" id="skillList"></ul>
+        </div>
+      </section>
+
+      <!-- EXPERIENCE & EDUCATION -->
+      <section class="grv-section" id="section-journey">
+        <div class="grv-section-head">
+          <div>
+            <h3>Experience &amp; Education</h3>
+            <p>Your academic and professional journey</p>
+          </div>
+          <div class="grv-btn-row">
+            <button class="grv-btn grv-btn-outline" id="addEduBtn">+ Education</button>
+            <button class="grv-btn" id="addExpBtn">+ Experience</button>
+          </div>
+        </div>
+        <div class="grv-two-col">
+          <div class="grv-card">
+            <div class="grv-card-head"><h4>Education</h4></div>
+            <ul class="grv-timeline" id="eduList"></ul>
+          </div>
+          <div class="grv-card">
+            <div class="grv-card-head"><h4>Work experience</h4></div>
+            <ul class="grv-timeline" id="expList"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- POSTS -->
+      <section class="grv-section" id="section-posts">
+        <div class="grv-section-head">
+          <div>
+            <h3>Blog Posts</h3>
+            <p>Write and manage articles</p>
+          </div>
+          <button class="grv-btn" id="addPostBtn">+ New post</button>
+        </div>
+        <div class="grv-post-list" id="postList"></div>
+      </section>
+
+      <!-- CATEGORIES -->
+      <section class="grv-section" id="section-categories">
+        <div class="grv-section-head">
+          <div>
+            <h3>Categories &amp; Tags</h3>
+            <p>Organize your projects</p>
+          </div>
+        </div>
+        <div class="grv-two-col">
+          <div class="grv-card">
+            <div class="grv-card-head"><h4>Categories</h4></div>
+            <div class="grv-inline-form">
+              <input type="text" id="catInput" placeholder="New category name">
+              <button class="grv-btn" id="addCatBtn">Add</button>
+            </div>
+            <div class="grv-chip-cloud" id="catCloud"></div>
+          </div>
+          <div class="grv-card">
+            <div class="grv-card-head"><h4>Tags</h4></div>
+            <div class="grv-inline-form">
+              <input type="text" id="tagInput" placeholder="New tag">
+              <button class="grv-btn" id="addTagBtn">Add</button>
+            </div>
+            <div class="grv-chip-cloud" id="tagCloud"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section class="grv-section" id="section-users">
+        <div class="grv-section-head">
+          <div>
+            <h3>Visitors</h3>
+            <p>Real people who opened your portfolio — updates live</p>
+          </div>
+        </div>
+        <div class="grv-card grv-table-card">
+          <table class="grv-table">
+            <thead><tr><th>Visitor</th><th>Email</th><th>Device</th><th>Visits</th><th>Last seen</th><th></th></tr></thead>
+            <tbody id="userTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- MESSAGES -->
+      <section class="grv-section" id="section-messages">
+        <div class="grv-section-head">
+          <div>
+            <h3>Messages</h3>
+            <p>Sent from your portfolio contact form</p>
+          </div>
+        </div>
+        <div class="grv-msg-list" id="msgList"></div>
+      </section>
+
+      <!-- FILES -->
+      <section class="grv-section" id="section-files">
+        <div class="grv-section-head">
+          <div>
+            <h3>File Manager</h3>
+            <p>Local image previews only</p>
+          </div>
+        </div>
+        <label class="grv-dropzone" for="fileInput">
+          <span class="grv-drop-mark">⇪</span>
+          <span>Click to select images — previews stay in your browser</span>
+          <input type="file" id="fileInput" accept="image/*" multiple hidden>
+        </label>
+        <div class="grv-file-grid" id="fileGrid"></div>
+      </section>
+
+      <!-- RESUME -->
+      <section class="grv-section" id="section-resume">
+        <div class="grv-section-head">
+          <div>
+            <h3>Resume / CV</h3>
+            <p>Upload and preview your CV locally</p>
+          </div>
+        </div>
+        <div class="grv-card grv-resume-card">
+          <label class="grv-dropzone" for="cvInput">
+            <span class="grv-drop-mark">▥</span>
+            <span>Select CV file (PDF)</span>
+            <input type="file" id="cvInput" accept=".pdf,.doc,.docx" hidden>
+          </label>
+          <div class="grv-resume-info" id="cvInfo" hidden>
+            <div>
+              <strong id="cvName"></strong>
+              <small id="cvMeta"></small>
+            </div>
+            <div class="grv-btn-row">
+              <a class="grv-btn grv-btn-outline" id="cvDownload" download>Download</a>
+              <button class="grv-icon-btn" id="cvRemove" title="Remove">✕</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SOCIAL -->
+      <section class="grv-section" id="section-social">
+        <div class="grv-section-head">
+          <div>
+            <h3>Social Links</h3>
+            <p>Updates instantly on the portfolio</p>
+          </div>
+          <button class="grv-btn" id="addSocialBtn">+ Add link</button>
+        </div>
+        <div class="grv-card">
+          <ul class="grv-social-list" id="socialList"></ul>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="grv-section" id="section-settings">
+        <div class="grv-section-head">
+          <div>
+            <h3>Portfolio Settings</h3>
+            <p>Saved changes go live on your portfolio immediately</p>
+          </div>
+        </div>
+        <div class="grv-card grv-form-card">
+          <div class="grv-field">
+            <label>Profile picture</label>
+            <div class="grv-photo-row">
+              <img id="photoPreview" class="grv-photo" src="images/profile.jpg" alt="Profile preview">
+              <div class="grv-btn-row">
+                <button type="button" class="grv-btn grv-btn-outline" id="photoBtn">Change profile picture</button>
+                <button type="button" class="grv-btn grv-btn-ghost" id="photoReset">Use default</button>
+              </div>
+              <input type="file" id="photoInput" accept="image/*" hidden>
+            </div>
+          </div>
+          <div class="grv-field">
+            <label>Portfolio name</label>
+            <input type="text" id="setName">
+          </div>
+          <div class="grv-field">
+            <label>Bio</label>
+            <textarea id="setBio" rows="3"></textarea>
+          </div>
+          <div class="grv-field">
+            <label>Homepage headline</label>
+            <input type="text" id="setHeadline">
+          </div>
+          <div class="grv-field grv-field-row">
+            <label>Theme</label>
+            <div class="grv-seg" id="themeSeg">
+              <button data-theme="light" class="active">Light</button>
+              <button data-theme="sage">Sage</button>
+            </div>
+          </div>
+          <button class="grv-btn" id="saveSettings">Save changes</button>
+        </div>
+      </section>
+
+      <!-- SEO -->
+      <section class="grv-section" id="section-seo">
+        <div class="grv-section-head">
+          <div>
+            <h3>SEO Settings</h3>
+            <p>Meta information for the portfolio</p>
+          </div>
+        </div>
+        <div class="grv-card grv-form-card">
+          <div class="grv-field">
+            <label>Meta title</label>
+            <input type="text" id="seoTitle" maxlength="60">
+            <small class="grv-hint"><span id="seoTitleCount">0</span>/60 characters</small>
+          </div>
+          <div class="grv-field">
+            <label>Meta description</label>
+            <textarea id="seoDesc" rows="3" maxlength="160"></textarea>
+            <small class="grv-hint"><span id="seoDescCount">0</span>/160 characters</small>
+          </div>
+          <div class="grv-field">
+            <label>Keywords (comma separated)</label>
+            <input type="text" id="seoKeys">
+          </div>
+          <button class="grv-btn" id="saveSeo">Save SEO</button>
+        </div>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section class="grv-section" id="section-activity">
+        <div class="grv-section-head">
+          <div>
+            <h3>Activity Log</h3>
+            <p>Real events: visits, messages and your admin actions</p>
+          </div>
+          <button class="grv-btn grv-btn-outline" id="clearLogBtn">Clear log</button>
+        </div>
+        <div class="grv-card">
+          <ul class="grv-activity-list grv-activity-full" id="activityList"></ul>
+        </div>
+      </section>
+
+      <!-- BACKUP -->
+      <section class="grv-section" id="section-backup">
+        <div class="grv-section-head">
+          <div>
+            <h3>Backup &amp; Export</h3>
+            <p>Download your portfolio content as JSON</p>
+          </div>
+        </div>
+        <div class="grv-card grv-backup-card">
+          <p>Your content is stored in the database. Export creates a portable snapshot of it.</p>
+          <ul class="grv-backup-stats" id="backupStats"></ul>
+          <div class="grv-btn-row">
+            <button class="grv-btn" id="exportBtn">⇩ Export JSON</button>
+            <label class="grv-btn grv-btn-outline" for="importInput">⇧ Import JSON<input type="file" id="importInput" accept=".json" hidden></label>
+            <button class="grv-btn grv-btn-danger" id="resetBtn">Reset content</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="grv-modal-backdrop" id="modalBackdrop">
+  <div class="grv-modal" role="dialog" aria-modal="true">
+    <div class="grv-modal-head">
+      <h4 id="modalTitle">Edit</h4>
+      <button class="grv-icon-btn" id="modalClose">✕</button>
+    </div>
+    <div class="grv-modal-body" id="modalBody"></div>
+    <div class="grv-modal-foot">
+      <button class="grv-btn grv-btn-outline" id="modalCancel">Cancel</button>
+      <button class="grv-btn" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="grv-toasts" id="toasts"></div>
+
+<script src="assets/js/Admin-Page.js?v=4"></script>
+</body>
+</html>

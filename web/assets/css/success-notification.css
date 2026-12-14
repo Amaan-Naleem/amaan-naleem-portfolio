@@ -1,0 +1,149 @@
+/* notify-success.css */
+/* Variables (adjust as needed) */
+:root {
+    --notify-border-radius: 12px;
+    --notify-shadow: 0 8px 24px rgba(18, 52, 86, 0.12);
+    --notify-transition: all 0.35s cubic-bezier(.2,.9,.2,1);
+    --notify-text-dark: #17233a;
+    --notify-muted: #6b7a89;
+}
+
+/* Root container */
+.notify-success-root {
+    position: fixed;
+    top: 30px;
+    right: -420px;
+    width: 384px;
+    max-width: 92%;
+    display: flex;
+    background: linear-gradient(180deg, #f6fffb 0%, #f0fff8 100%);
+    border-radius: var(--notify-border-radius);
+    padding: 0;
+    box-shadow: var(--notify-shadow);
+    opacity: 0;
+    z-index: 10000;
+    overflow: hidden;
+    transform-origin: top right;
+    transition: var(--notify-transition);
+}
+
+/* Animation classes */
+.notify-slide {
+    transform: translateX(0);
+    right: 30px;
+    opacity: 1;
+}
+
+.notify-hide {
+    transform: translateX(20px);
+    opacity: 0;
+    right: -420px;
+}
+
+/* Left thin border */
+.notify-left-border {
+    width: 6px;
+    background: linear-gradient(to bottom, #00b894, #00a36a);
+}
+
+/* Icon area */
+.notify-icon {
+    padding: 18px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 72px;
+}
+
+.notify-icon-bg {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    background: rgba(0, 163, 106, 0.08);
+    border-radius: 50%;
+    animation: notify-pulse 2s infinite;
+}
+
+.notify-icon i {
+    font-size: 28px;
+    color: #00b894;
+    z-index: 1;
+}
+
+/* Content */
+.notify-content {
+    padding: 16px 18px;
+    flex: 1;
+    min-width: 0;
+}
+
+.notify-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.notify-title {
+    color: var(--notify-text-dark);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.notify-time {
+    color: var(--notify-muted);
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+.notify-message {
+    color: var(--notify-text-dark);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 6px 0 12px 0;
+    word-break: break-word;
+}
+
+/* Progress bar */
+.notify-progress {
+    height: 4px;
+    background: rgba(0, 163, 106, 0.08);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.notify-progress-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #00b894, #008f6b);
+    animation: notify-progress 5s linear forwards;
+}
+
+/* Close button */
+.notify-close-btn {
+    background: transparent;
+    border: none;
+    padding: 12px;
+    margin-right: 8px;
+    align-self: center;
+    cursor: pointer;
+    color: #8b98a6;
+    font-size: 14px;
+}
+
+/* Keyframes */
+@keyframes notify-progress {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0%); }
+}
+@keyframes notify-pulse {
+    0% { transform: scale(0.95); opacity: 0.9; }
+    50% { transform: scale(1.06); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0.9; }
+}

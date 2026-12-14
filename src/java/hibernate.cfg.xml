@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC "-//Hibernate/Hibernate Configuration DTD 3.0//EN" "http://hibernate.sourceforge.net/hibernate-configuration-3.0.dtd">
+<!--
+    No credentials live in this file.
+    URL / user / password come from environment variables (see HibernateUtil):
+      DB_URL, DB_USER, DB_PASSWORD            (local)
+      MYSQLHOST, MYSQLPORT, MYSQLDATABASE,
+      MYSQLUSER, MYSQLPASSWORD                (Railway)
+-->
+<hibernate-configuration>
+    <session-factory>
+        <property name="hibernate.dialect">org.hibernate.dialect.MySQLDialect</property>
+        <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+        <property name="hibernate.connection.url">jdbc:mysql://127.0.0.1:3306/amaan_naleem?useSSL=false&amp;allowPublicKeyRetrieval=true&amp;characterEncoding=UTF-8</property>
+        <property name="hibernate.connection.username">root</property>
+        <property name="hibernate.show_sql">false</property>
+        <property name="hibernate.hbm2ddl.auto">update</property>
+
+        <!-- connection pool (c3p0 jars are already in lib/) -->
+        <property name="hibernate.c3p0.min_size">1</property>
+        <property name="hibernate.c3p0.max_size">10</property>
+        <property name="hibernate.c3p0.timeout">300</property>
+        <property name="hibernate.c3p0.idle_test_period">120</property>
+        <property name="hibernate.c3p0.preferredTestQuery">SELECT 1</property>
+
+        <mapping class="hibernate.User"/>
+        <mapping class="hibernate.SiteData"/>
+        <mapping class="hibernate.Visitor"/>
+        <mapping class="hibernate.ContactMessage"/>
+        <mapping class="hibernate.ActivityLog"/>
+    </session-factory>
+</hibernate-configuration>
