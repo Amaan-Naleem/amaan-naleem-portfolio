@@ -1051,3 +1051,101 @@ section[id] { scroll-margin-top: 4.5rem; }
 
 /* resume with education only: one centred column */
 .resume-grid.single { grid-template-columns: 1fr; max-width: 46rem; margin-left: auto; margin-right: auto; }
+
+
+/* ═══════════════════════════════════════
+   MOTION LAYER 2
+   1. staggered card entrance   2. screenshot zoom + sheen
+   3. (filter glide lives in projects-sync.js)   4. timeline that draws itself
+   Only transform / opacity are animated. Everything is switched off
+   for prefers-reduced-motion, and content is never hidden without JS.
+═══════════════════════════════════════ */
+
+/* 1. cards rise in one after another; animation (not transition) so hover stays instant afterwards */
+.project-card.reveal {
+  opacity: 0; transform: none;
+  transition: transform .4s var(--transition), box-shadow .4s;
+}
+.project-card.reveal.visible {
+  opacity: 1;
+  animation: card-in .9s var(--transition) backwards;
+  animation-delay: calc(var(--i, 0) * 120ms);
+}
+.project-card.reveal.visible:hover { transform: translateY(-8px); }
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(56px) scale(.95); }
+  60%  { opacity: 1; }
+}
+
+/* 2. screenshot: slow zoom from the top edge + a light sheen sweeping across */
+.project-thumb-img {
+  transform-origin: 50% 0;
+  transition: transform 1.2s cubic-bezier(.2, .7, .2, 1);
+}
+.project-card:hover .project-thumb-img,
+.project-card:focus-within .project-thumb-img { transform: scale(1.09); }
+.project-thumb::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.28) 48%, transparent 62%);
+  transform: translateX(-110%);
+}
+.project-card:hover .project-thumb::after,
+.project-card:focus-within .project-thumb::after {
+  transform: translateX(110%);
+  transition: transform 1s var(--transition);
+}
+.project-thumb::before {                       /* soft shade under the category tag */
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(26,31,24,.28), transparent 35%);
+  opacity: 0; transition: opacity .5s;
+}
+.project-card:hover .project-thumb::before,
+.project-card:focus-within .project-thumb::before { opacity: 1; }
+
+/* 4. timeline: a faint track, a green line that draws down as you scroll, dots that pop in */
+#eduList, #expList { position: relative; }
+#eduList:not(:empty)::before, #expList:not(:empty)::before,
+#eduList:not(:empty)::after,  #expList:not(:empty)::after {
+  content: ''; position: absolute; left: 3px; top: 10px; bottom: .5rem; width: 2px; border-radius: 2px;
+  pointer-events: none;
+}
+#eduList::before, #expList::before { background: var(--mist); }
+#eduList::after, #expList::after {
+  background: linear-gradient(180deg, var(--fern), var(--sage));
+  transform-origin: top;
+}
+.timeline-item::after { display: none; }       /* the list-wide line above replaces the per-item segments */
+.timeline-item::before { z-index: 1; }
+
+@supports (animation-timeline: view()) {
+  #eduList::after, #expList::after {
+    animation: line-draw linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 55%;
+  }
+  .timeline-item::before {
+    animation: dot-pop linear both;
+    animation-timeline: view();
+    animation-range: entry 30% entry 90%;
+  }
+  .timeline-item > * {
+    animation: tl-in linear both;
+    animation-timeline: view();
+    animation-range: entry 10% entry 80%;
+  }
+}
+@keyframes line-draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes dot-pop {
+  from { transform: scale(0); }
+  70%  { transform: scale(1.4); }
+  to   { transform: scale(1); }
+}
+@keyframes tl-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card.reveal, .project-card.reveal.visible { opacity: 1; animation: none; }
+  .project-card:hover .project-thumb-img,
+  .project-card:focus-within .project-thumb-img { transform: none; }
+  .project-thumb::after { display: none; }
+  #eduList::after, #expList::after, .timeline-item::before, .timeline-item > * { animation: none; transform: none; opacity: 1; }
+}

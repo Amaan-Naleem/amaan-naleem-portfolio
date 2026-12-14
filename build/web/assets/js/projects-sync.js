@@ -35,8 +35,9 @@
 
   function cardHTML(p, i, live) {
     const featured = !!p.featured;
-    const delay = i % 3 === 1 ? ' reveal-delay-1' : i % 3 === 2 ? ' reveal-delay-2' : '';
-    const anim = live ? ' reveal visible' : ' reveal' + delay;
+    /* first render: cards rise in one after another (--i = column, so each row staggers left → right);
+       live refreshes from the admin panel just swap the content, no entrance */
+    const anim = live ? '' : ' reveal';
     const bg = 'pt-' + ((i % 5) + 1);
     const github = window.safeUrl(p.github);
     const demo = window.safeUrl(p.demo || p.link);
@@ -46,7 +47,7 @@
     const cat = slug(p.category || 'project');
 
     return `
-      <article class="project-card${featured ? ' featured' : ''}${anim}" data-cat="${esc(cat)}">
+      <article class="project-card${featured ? ' featured' : ''}${anim}" data-cat="${esc(cat)}" style="--i:${i % 3}">
         <div class="project-thumb">
           <div class="project-thumb-bg ${bg}"></div>
           ${img
@@ -69,12 +70,51 @@
       </article>`;
   }
 
-  function applyFilter() {
+  const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EASE = 'cubic-bezier(.2,.8,.2,1)';
+  let filterRun = 0;
+
+  function setFilterState() {
     grid.querySelectorAll('.project-card').forEach(c => {
       c.hidden = active !== 'all' && c.dataset.cat !== active;
     });
     grid.classList.toggle('is-filtered', active !== 'all');
     if (filterBar) filterBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === active)));
+  }
+
+  /* animate = true when a filter button is clicked:
+     1. cards that leave fade out, 2. the layout changes,
+     3. cards that stay glide from their old spot (FLIP), new ones fade in */
+  async function applyFilter(animate) {
+    const cards = [...grid.querySelectorAll('.project-card')];
+    if (!animate || reduceMotion || !Element.prototype.animate) { setFilterState(); return; }
+
+    const run = ++filterRun;
+    const leaving = cards.filter(c => !c.hidden && active !== 'all' && c.dataset.cat !== active);
+    if (leaving.length) {
+      await Promise.all(leaving.map(c => c.animate(
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.94)' }],
+        { duration: 220, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {})));
+      if (run !== filterRun) return;            // another filter was clicked meanwhile
+    }
+
+    const before = new Map(cards.filter(c => !c.hidden && !leaving.includes(c)).map(c => [c, c.getBoundingClientRect()]));
+    setFilterState();
+    cards.forEach(c => c.getAnimations().forEach(a => a.cancel()));   // drop the fade-out fill
+
+    let n = 0;
+    cards.forEach(c => {
+      if (c.hidden) return;
+      if (c.classList.contains('reveal') && !c.classList.contains('visible')) { c.classList.add('visible'); return; }
+      const now = c.getBoundingClientRect(), was = before.get(c);
+      if (was) {
+        const dx = was.left - now.left, dy = was.top - now.top;
+        if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 550, easing: EASE });
+      } else {
+        c.animate([{ opacity: 0, transform: 'translateY(24px) scale(.96)' }, { opacity: 1, transform: 'none' }],
+          { duration: 500, delay: 60 * n++, easing: EASE, fill: 'backwards' });
+      }
+    });
   }
 
   function renderFilters(projects) {
@@ -100,8 +140,9 @@
   if (filterBar) filterBar.addEventListener('click', e => {
     const b = e.target.closest('button[data-cat]');
     if (!b) return;
+    if (b.dataset.cat === active) return;
     active = b.dataset.cat;
-    applyFilter();
+    applyFilter(true);
   });
 
   const skeleton = n => Array.from({ length: n }, (_, i) => `

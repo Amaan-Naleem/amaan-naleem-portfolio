@@ -31,7 +31,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/index.css">
+<link rel="stylesheet" href="assets/css/index.css?v=3">
+<!-- without JavaScript, nothing waits for a scroll animation: show everything -->
+<noscript><style>.reveal { opacity: 1 !important; transform: none !important; animation: none !important; }</style></noscript>
 </head>
 <body>
 
@@ -97,8 +99,8 @@
     <div class="about-image-wrap reveal">
       <div class="about-image-frame">
         <picture>
-          <source srcset="images/profile.webp" type="image/webp">
-          <img src="images/profile.jpg" alt="Portrait of Amaan Naleem" class="about-avatar-image" width="800" height="1067" loading="lazy" decoding="async">
+          <source srcset="images/about-portrait.webp?v=3" type="image/webp">
+          <img src="images/about-portrait.jpg?v=3" alt="Illustrated portrait of Amaan Naleem" class="about-avatar-image" width="800" height="1067" loading="lazy" decoding="async">
         </picture>
       </div>
       <div class="about-accent-box">
@@ -230,11 +232,11 @@
 
 <!-- current content, written in by the server (HomePage) so the page renders without waiting for /api/site -->
 <script id="site-data" type="application/json">%SITE_DATA%</script>
-<script src="assets/js/site-sync.js"></script>
-<script src="assets/js/projects-sync.js"></script>
-<script src="assets/js/skills-sync.js"></script>
-<script src="assets/js/content-sync.js"></script>
-<script src="assets/js/motion.js"></script>
-<script src="assets/js/index.js"></script>
+<script src="assets/js/site-sync.js?v=3"></script>
+<script src="assets/js/projects-sync.js?v=3"></script>
+<script src="assets/js/skills-sync.js?v=3"></script>
+<script src="assets/js/content-sync.js?v=3"></script>
+<script src="assets/js/motion.js?v=3"></script>
+<script src="assets/js/index.js?v=3"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 
 const DEFAULT_BIO = "I'm Amaan, a final-year BSc (Hons) Software Engineering undergraduate at Birmingham City University, studying through the Java Institute for Advanced Technology in Sri Lanka.\n\nMost of my work is full-stack Java: Jakarta EE and servlet back ends with JPA/Hibernate and MySQL, JSON APIs, and responsive front ends written in plain HTML, CSS and JavaScript. I also build native Android apps in Java with Firebase.\n\nOutside university I run SŌU MUSC, my own fragrance brand, and built its website. I share what I learn on my programming channel, voidSyntax.";
 const DEFAULT_HEADLINE = "Final-year Software Engineering undergraduate building full-stack Java web applications and native Android apps, from the database schema to the interface. Looking for a software engineering internship.";
-const DEFAULT_PHOTO = "images/profile.jpg";
+const DEFAULT_PHOTO = "images/about-portrait.jpg";
 const SIDE_PHOTO = "images/profile-side.webp";
 const LEGACY_KEY = "grv-admin-data";
 const LOCAL_KEY = "grv-admin-fallback";      // used only when the server cannot be reached

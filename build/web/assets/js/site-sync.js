@@ -116,8 +116,8 @@
         .map(p => `<p class="about-bio">${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('');
     }
 
-    const img = $('.about-avatar-image');
-    if (img && s.photo && img.getAttribute('src') !== s.photo) img.src = s.photo;
+    /* the about photo is the file in index.html (images/about-portrait.*);
+       a photo saved in Admin → Settings is not used on the public page */
 
     /* CV buttons appear only when a CV is uploaded in Admin → CV */
     document.querySelectorAll('[data-cv]').forEach(el => { el.hidden = !(window.SITE || {}).hasCv; });
