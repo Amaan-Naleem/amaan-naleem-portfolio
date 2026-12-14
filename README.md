@@ -1,21 +1,24 @@
-# Amaan Naleem — Developer Portfolio
+<p align="center">
+  <img src=".github/readme/banner.svg" width="100%" alt="Amaan Naleem — Full-stack Java developer portfolio">
+</p>
 
-![CI](https://github.com/Amaan-Naleem/REPO-NAME/actions/workflows/ci.yml/badge.svg)
+<p align="center">
+  <a href="https://github.com/xAmaan/amaan-naleem-portfolio/actions/workflows/ci.yml"><img src="https://github.com/xAmaan/amaan-naleem-portfolio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Java-Servlets-2d4a2d?style=flat-square&logo=openjdk&logoColor=f5f0e8&labelColor=1a3a1a" alt="Java Servlets">
+  <img src="https://img.shields.io/badge/Hibernate-4.3-2d4a2d?style=flat-square&logo=hibernate&logoColor=f5f0e8&labelColor=1a3a1a" alt="Hibernate">
+  <img src="https://img.shields.io/badge/MySQL-8-2d4a2d?style=flat-square&logo=mysql&logoColor=f5f0e8&labelColor=1a3a1a" alt="MySQL">
+  <img src="https://img.shields.io/badge/Docker-Tomcat_9-2d4a2d?style=flat-square&logo=docker&logoColor=f5f0e8&labelColor=1a3a1a" alt="Docker">
+  <img src="https://img.shields.io/badge/JavaScript-vanilla-2d4a2d?style=flat-square&logo=javascript&logoColor=f5f0e8&labelColor=1a3a1a" alt="Vanilla JavaScript">
+</p>
 
-![Portfolio preview](web/images/og-image.jpg)
+<p align="center">
+  A full-stack, database-backed personal portfolio with its own secure admin panel, built with
+  <b>Java Servlets, Hibernate and MySQL</b> and no front-end framework.<br>
+  Every piece of content is managed from the dashboard and stored in the database.
+  Visitors, contact messages and admin activity are tracked from real usage.
+</p>
 
-A full-stack, database-backed personal portfolio with its own secure admin panel, built with
-**Java Servlets, Hibernate and MySQL** and no front-end framework. Every piece of content (bio, projects, skills,
-education, experience, social links, CV) is managed from the dashboard and stored in the database.
-Visitors, contact messages and admin activity are tracked from real usage.
-
-**Live site:** https://YOUR-RENDER-URL.onrender.com
-**Admin demo (read-only, no account needed):** https://YOUR-RENDER-URL.onrender.com/Admin-SignIn.html?demo
-
-> Hosted on Render's free tier, so the first request after a quiet spell can take up to a minute while the
-> server wakes up. The page shows loading cards meanwhile instead of an empty portfolio.
-
----
+<p align="center"><img src=".github/readme/divider.svg" width="100%" alt=""></p>
 
 ## Highlights
 
@@ -31,7 +34,7 @@ Visitors, contact messages and admin activity are tracked from real usage.
 | **SEO** | Content written into the HTML by the server, absolute Open Graph / Twitter tags and canonical URL, JSON-LD, `robots.txt`, `sitemap.xml`, custom 404 |
 | **Quality** | JUnit 5 tests and a GitHub Actions pipeline that compiles, tests and builds the Docker image |
 
----
+<p align="center"><img src=".github/readme/divider.svg" width="100%" alt=""></p>
 
 ## Architecture
 
@@ -58,7 +61,7 @@ flowchart LR
   are proper relational tables.
 - **No third-party analytics**: visits are counted with a random ID only, with no IP addresses or cookies stored.
 
----
+<p align="center"><img src=".github/readme/divider.svg" width="100%" alt=""></p>
 
 ## Tech stack
 
@@ -72,7 +75,7 @@ flowchart LR
 | Hosting    | Render (Docker)                                      |
 | CI         | GitHub Actions · JUnit 5                             |
 
----
+<p align="center"><img src=".github/readme/divider.svg" width="100%" alt=""></p>
 
 ## API
 
@@ -91,7 +94,7 @@ flowchart LR
 | POST   | `/api/admin/action`  | Admin  | Mark read, delete, log entries            |
 | POST   | `/api/admin/logout`  | Admin  | Log out                                   |
 
----
+<p align="center"><img src=".github/readme/divider.svg" width="100%" alt=""></p>
 
 ## Project structure
 
@@ -113,7 +116,7 @@ flowchart LR
 └── .github/workflows/  # ci.yml, keep-alive.yml
 ```
 
----
+<p align="center"><img src=".github/readme/divider.svg" width="100%" alt=""></p>
 
 ## Running locally
 
@@ -143,7 +146,7 @@ docker build -t portfolio .
 docker run -p 8080:8080 -e DB_URL=... -e DB_USER=... -e DB_PASSWORD=... -e TRUSTED_PROXY_HOPS=0 portfolio
 ```
 
----
+<p align="center"><img src=".github/readme/divider.svg" width="100%" alt=""></p>
 
 ## Deploying (Render + TiDB Cloud)
 
@@ -176,7 +179,7 @@ and skills are in the first response; `/api/site` is only used to stay in sync a
    verify with the HTML-tag method or DNS).
 3. Submit `/sitemap.xml`, then use **URL inspection → Request indexing** on the home page.
 
----
+<p align="center"><img src=".github/readme/divider.svg" width="100%" alt=""></p>
 
 ## Tests
 
@@ -187,11 +190,11 @@ javac -cp "out/classes:junit-platform-console-standalone.jar" -d out/test-classe
 java -jar junit-platform-console-standalone.jar -cp out/classes:out/test-classes --scan-class-path
 ```
 
----
+<p align="center"><img src=".github/readme/divider.svg" width="100%" alt=""></p>
 
 ## Author
 
 **Amaan Naleem**, BSc (Hons) Software Engineering undergraduate (Birmingham City University · Java Institute)
 
-- GitHub: [@Amaan-Naleem](https://github.com/Amaan-Naleem)
+- GitHub: [@xAmaan](https://github.com/xAmaan)
 - LinkedIn: [amaan-naleem-developer](https://www.linkedin.com/in/amaan-naleem-developer)
