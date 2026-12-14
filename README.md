@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/xAmaan/amaan-naleem-portfolio/actions/workflows/ci.yml"><img src="https://github.com/xAmaan/amaan-naleem-portfolio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/Amaan-Naleem/amaan-naleem-portfolio/actions/workflows/ci.yml"><img src="https://github.com/Amaan-Naleem/amaan-naleem-portfolio/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Java-Servlets-2d4a2d?style=flat-square&logo=openjdk&logoColor=f5f0e8&labelColor=1a3a1a" alt="Java Servlets">
   <img src="https://img.shields.io/badge/Hibernate-4.3-2d4a2d?style=flat-square&logo=hibernate&logoColor=f5f0e8&labelColor=1a3a1a" alt="Hibernate">
   <img src="https://img.shields.io/badge/MySQL-8-2d4a2d?style=flat-square&logo=mysql&logoColor=f5f0e8&labelColor=1a3a1a" alt="MySQL">
@@ -196,5 +196,5 @@ java -jar junit-platform-console-standalone.jar -cp out/classes:out/test-classes
 
 **Amaan Naleem**, BSc (Hons) Software Engineering undergraduate (Birmingham City University · Java Institute)
 
-- GitHub: [@xAmaan](https://github.com/xAmaan)
+- GitHub: [@Amaan-Naleem](https://github.com/Amaan-Naleem)
 - LinkedIn: [amaan-naleem-developer](https://www.linkedin.com/in/amaan-naleem-developer)
