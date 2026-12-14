@@ -93,11 +93,6 @@ public class AdminSignIn extends HttpServlet {
                     r.addProperty("message", "This account is not verified yet.");
                 } else {
                     tx = s.beginTransaction();
-                    if (!PasswordUtil.isHashed(user.getPassword())) {
-                        // one-time upgrade of a legacy plain-text password
-                        user.setPassword(PasswordUtil.hash(password));
-                        s.update(user);
-                    }
                     Api.log(s, "admin", "Admin signed in");
                     tx.commit();
 

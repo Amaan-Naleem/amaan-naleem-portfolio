@@ -37,9 +37,9 @@ class PasswordUtilTest {
     }
 
     @Test
-    void legacyPlainTextStillVerifiesOnce() {
+    void plainTextIsNeverAccepted() {
         assertFalse(PasswordUtil.isHashed("plain"));
-        assertTrue(PasswordUtil.verify("plain", "plain"));
+        assertFalse(PasswordUtil.verify("plain", "plain"));
         assertFalse(PasswordUtil.verify("other", "plain"));
     }
 

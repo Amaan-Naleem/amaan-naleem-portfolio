@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Amaan Naleem | Software Engineering Undergraduate &amp; Full-Stack Java Developer</title>
+<title>Amaan Naleem | Full-Stack Java Developer</title>
 <meta name="description" content="Amaan Naleem, final-year BSc (Hons) Software Engineering undergraduate (Birmingham City University / Java Institute). Full-stack Java, web and Android projects. Open to software engineering internships.">
 <meta name="author" content="Amaan Naleem">
 <meta name="theme-color" content="#1a3a1a">
@@ -11,18 +11,19 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="%BASE_URL%/">
 <meta property="og:site_name" content="Amaan Naleem">
-<meta property="og:title" content="Amaan Naleem | Software Engineering Undergraduate &amp; Full-Stack Java Developer">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="Amaan Naleem | Full-Stack Java Developer &amp; Software Engineering Undergraduate">
 <meta property="og:description" content="Full-stack Java, web and Android projects: Jakarta EE, Hibernate, MySQL, JavaScript, Firebase. Open to internships.">
 <meta property="og:image" content="%BASE_URL%/images/og-image.jpg">
 <meta property="og:image:alt" content="Amaan Naleem, Software Engineering undergraduate and full-stack Java developer">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Amaan Naleem | Software Engineering Undergraduate &amp; Full-Stack Java Developer">
+<meta name="twitter:title" content="Amaan Naleem | Full-Stack Java Developer &amp; Software Engineering Undergraduate">
 <meta name="twitter:description" content="Full-stack Java, web and Android projects: Jakarta EE, Hibernate, MySQL, JavaScript, Firebase. Open to internships.">
 <meta name="twitter:image" content="%BASE_URL%/images/og-image.jpg">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Amaan Naleem","url":"%BASE_URL%/","image":"%BASE_URL%/images/profile.jpg","jobTitle":"Software Engineering Undergraduate","alumniOf":"Birmingham City University","address":{"@type":"PostalAddress","addressLocality":"Galle","addressCountry":"LK"},"sameAs":["https://github.com/Amaan-Naleem","https://www.linkedin.com/in/amaan-naleem-developer"]}
+{"@context":"https://schema.org","@type":"Person","name":"Amaan Naleem","url":"%BASE_URL%/","image":"%BASE_URL%/images/profile.jpg","jobTitle":"Software Engineering Undergraduate","affiliation":{"@type":"CollegeOrUniversity","name":"Birmingham City University"},"knowsAbout":["Java","Jakarta EE","Hibernate","MySQL","JavaScript","Android","Firebase"],"address":{"@type":"PostalAddress","addressLocality":"Galle","addressCountry":"LK"},"sameAs":["https://github.com/Amaan-Naleem","https://www.linkedin.com/in/amaan-naleem-developer"]}
 </script>
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
@@ -51,7 +52,6 @@
     <li><a href="#skills">Skills</a></li>
     <li><a href="#resume">Resume</a></li>
     <li><a href="#contact" class="nav-cta">Get In Touch</a></li>
-    <li><a href="Admin-SignIn.html" class="nav-admin" rel="nofollow" aria-label="Admin sign in">Admin</a></li>
   </ul>
 </nav>
 
@@ -129,7 +129,7 @@
       <p class="section-label">Portfolio</p>
       <h2 class="section-title">Selected <em>Work</em></h2>
       <p class="section-sub">Full-stack web, enterprise Java and Android projects, each with its source code where it is public.</p>
-      <p class="projects-count">Projects: <span id="projectCount">0</span></p>
+      <p class="projects-count" id="projectsCountWrap" hidden>Projects: <span id="projectCount">0</span></p>
     </div>
     <div class="project-filters reveal" id="projectFilters" role="group" aria-label="Filter projects by type" hidden></div>
     <div class="projects-grid" id="projectsGrid"></div>
@@ -223,11 +223,13 @@
     <p class="footer-privacy">This site counts visits with a random ID (browser, device type, time zone; no IP addresses stored). If you send a message, your name and email are kept with it so I can reply. No third-party trackers.</p>
   </div>
   <div class="footer-socials" id="footerSocials" hidden></div>
-  <a href="Admin-SignIn.html" class="footer-admin" rel="nofollow">Admin panel · live demo</a>
+  <a href="Admin-SignIn.html" class="footer-admin" rel="nofollow">Admin panel</a>
 </footer>
 
 <button id="back-to-top" aria-label="Back to top">↑</button>
 
+<!-- current content, written in by the server (HomePage) so the page renders without waiting for /api/site -->
+<script id="site-data" type="application/json">%SITE_DATA%</script>
 <script src="assets/js/site-sync.js"></script>
 <script src="assets/js/projects-sync.js"></script>
 <script src="assets/js/skills-sync.js"></script>

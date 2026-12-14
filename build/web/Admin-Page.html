@@ -28,7 +28,7 @@
     <nav class="grv-nav">
       <p class="grv-nav-label">Overview</p>
       <button class="grv-nav-item active" data-section="dashboard"><span>◈</span> Dashboard</button>
-      <button class="grv-nav-item" data-section="roadmap" hidden><span>❋</span> Learning Roadmap</button>
+      <button class="grv-nav-item" data-section="roadmap"><span>❋</span> Learning Roadmap</button>
 
       <p class="grv-nav-label">Content</p>
       <button class="grv-nav-item" data-section="projects"><span>▣</span> Projects</button>
@@ -115,7 +115,7 @@
             </div>
             <ul class="grv-activity-list" id="dashActivity"></ul>
           </div>
-          <div class="grv-card" hidden>
+          <div class="grv-card">
             <div class="grv-card-head">
               <h4>Roadmap progress</h4>
               <button class="grv-link" data-goto="roadmap">Open →</button>
@@ -134,7 +134,7 @@
         <div class="grv-section-head">
           <div>
             <h3>Learning Roadmap</h3>
-            <p>Step 0 → Step 24 · track your growth</p>
+            <p>Web, Android and more · track your growth</p>
           </div>
           <button class="grv-btn" id="addStepBtn">+ Add step</button>
         </div>
@@ -142,6 +142,13 @@
           <div class="grv-progress-wrap">
             <div class="grv-progress"><div class="grv-progress-fill" id="roadmapFill"></div></div>
             <p class="grv-progress-text" id="roadmapText">0 of 0 steps completed</p>
+          </div>
+          <div class="grv-filter-row" id="roadmapTracks">
+            <button class="grv-chip active" data-track="all">All tracks</button>
+            <button class="grv-chip" data-track="Web">Web</button>
+            <button class="grv-chip" data-track="Android">Android</button>
+            <button class="grv-chip" data-track="Backend">Backend / Java</button>
+            <button class="grv-chip" data-track="Other">Other</button>
           </div>
           <div class="grv-filter-row" id="roadmapFilters">
             <button class="grv-chip active" data-filter="all">All</button>

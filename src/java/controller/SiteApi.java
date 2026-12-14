@@ -15,14 +15,29 @@ import org.hibernate.Session;
 /**
  * Public: the parts of the admin content the portfolio page is allowed to show.
  * Sends an ETag so browsers re-download only when the content changed (304 otherwise).
+ * HomePage also writes the same JSON into index.html, so the first view needs no extra request.
  */
 @WebServlet(name = "SiteApi", urlPatterns = {"/api/site"})
 public class SiteApi extends HttpServlet {
 
     private static final String[] PUBLIC_KEYS = {"settings", "projects", "skills", "social", "education", "experience"};
 
-    @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+    /** The public JSON and its ETag. json is "{}" when there is no content or the database is unreachable. */
+    public static final class Snapshot {
+        public final String json;
+        public final String etag;
+
+        Snapshot(String json, String etag) {
+            this.json = json;
+            this.etag = etag;
+        }
+    }
+
+    /**
+     * Reads the public content. When ifNoneMatch equals the current ETag, json is null
+     * (nothing to send) so the caller can answer 304 without building the body.
+     */
+    public static Snapshot load(String ifNoneMatch) {
         JsonObject out = new JsonObject();
         String etag = "\"empty\"";
         Session s = HibernateUtil.getSessionFactory().openSession();
@@ -31,10 +46,8 @@ public class SiteApi extends HttpServlet {
             if (d != null && d.getContent() != null) {
                 long ts = d.getUpdatedAt() == null ? 0 : d.getUpdatedAt().getTime();
                 etag = "\"" + ts + "-" + d.getContent().length() + "\"";
-                if (etag.equals(req.getHeader("If-None-Match"))) {
-                    res.setStatus(HttpServletResponse.SC_NOT_MODIFIED);
-                    res.setHeader("ETag", etag);
-                    return;
+                if (etag.equals(ifNoneMatch)) {
+                    return new Snapshot(null, etag);
                 }
                 JsonObject all = Api.GSON.fromJson(d.getContent(), JsonObject.class);
                 for (String k : PUBLIC_KEYS) {
@@ -47,16 +60,30 @@ public class SiteApi extends HttpServlet {
                 JsonElement cv = all.get("cv");
                 out.addProperty("hasCv", cv != null && cv.isJsonObject() && cv.getAsJsonObject().has("data"));
             }
-        } catch (Exception e) {
-            log("Site load failed", e);
         } finally {
             s.close();
+        }
+        return new Snapshot(Api.GSON.toJson(out), etag);
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
+        Snapshot snap;
+        try {
+            snap = load(req.getHeader("If-None-Match"));
+        } catch (Exception e) {
+            log("Site load failed", e);
+            snap = new Snapshot("{}", "\"empty\"");
+        }
+        res.setHeader("ETag", snap.etag);
+        if (snap.json == null) {
+            res.setStatus(HttpServletResponse.SC_NOT_MODIFIED);
+            return;
         }
         res.setContentType("application/json");
         res.setCharacterEncoding("UTF-8");
         res.setHeader("Cache-Control", "no-cache");     // cache, but revalidate with the ETag
-        res.setHeader("ETag", etag);
         res.setHeader("X-Content-Type-Options", "nosniff");
-        res.getWriter().write(Api.GSON.toJson(out));
+        res.getWriter().write(snap.json);
     }
 }

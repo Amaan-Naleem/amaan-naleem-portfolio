@@ -63,6 +63,21 @@
   let lastStr = '';
   try { lastStr = localStorage.getItem(CACHE) || ''; window.SITE = JSON.parse(lastStr || '{}'); } catch { window.SITE = {}; lastStr = ''; }
 
+  /* content the server wrote into the page (HomePage servlet): newest copy, no extra request,
+     so visitors and search engines see the real projects straight away */
+  const inline = document.getElementById('site-data');
+  if (inline) {
+    const txt = (inline.textContent || '').trim();
+    inline.remove();
+    if (txt && txt.charAt(0) === '{' && txt !== '{}') {
+      try {
+        window.SITE = JSON.parse(txt);
+        lastStr = txt;
+        try { localStorage.setItem(CACHE, txt); } catch {}
+      } catch {}
+    }
+  }
+
   /* 'cached' = showing last visit's copy · 'loading' = first visit, waiting ·
      'waking' = server is starting up, retrying · 'ready' = fresh from server · 'error' = gave up */
   function setState(st) {
@@ -87,7 +102,7 @@
       if (navLogo) navLogo.innerHTML = logo;
       if (foot) foot.innerHTML = logo;
       if (hero) hero.innerHTML = last ? `${esc(first)} <span class="accent">${esc(last)}.</span>` : `<span class="accent">${esc(first)}.</span>`;
-      document.title = `${s.name} | Software Engineering Undergraduate & Full-Stack Java Developer`;
+      document.title = `${s.name} | Full-Stack Java Developer`;
     }
     const ft = $('.footer-text');
     if (ft) ft.textContent = `© ${new Date().getFullYear()} ${s.name || 'Amaan Naleem'}. Designed and built by me.`;

@@ -332,18 +332,36 @@ function tickTimes() { $$("time[data-ts]").forEach(el => { el.textContent = time
 
 /* ---------------- roadmap ---------------- */
 let roadmapFilter = "all";
-const roadmapPct = () => state.roadmap.length ? Math.round(state.roadmap.filter(s => s.status === "Completed").length / state.roadmap.length * 100) : 0;
+let roadmapTrack = "all";
+const TRACKS = ["Web", "Android", "Backend", "Other"];
+const TRACK_LABEL = { Web: "Web", Android: "Android", Backend: "Backend / Java", Other: "Other" };
+const trackOf = s => TRACKS.includes(s.track) ? s.track : "Other";
+const pctOf = list => list.length ? Math.round(list.filter(s => s.status === "Completed").length / list.length * 100) : 0;
+const roadmapPct = () => pctOf(state.roadmap);
 
 function renderRoadmap() {
-  const done = state.roadmap.filter(s => s.status === "Completed").length;
-  $("#roadmapFill").style.width = roadmapPct() + "%";
-  $("#roadmapText").textContent = `${done} of ${state.roadmap.length} steps completed · ${roadmapPct()}%`;
+  const inTrack = state.roadmap.filter(s => roadmapTrack === "all" || trackOf(s) === roadmapTrack);
+  const done = inTrack.filter(s => s.status === "Completed").length;
+  $("#roadmapFill").style.width = pctOf(inTrack) + "%";
+  $("#roadmapText").textContent = `${done} of ${inTrack.length} steps completed · ${pctOf(inTrack)}%`;
 
-  const list = state.roadmap
+  const list = inTrack
     .filter(s => roadmapFilter === "all" || s.status === roadmapFilter)
     .sort((a, b) => a.step - b.step);
 
-  $("#roadmapGrid").innerHTML = list.map(s => `
+  const tracks = roadmapTrack === "all" ? TRACKS : [roadmapTrack];
+  const html = tracks.map(t => {
+    const steps = list.filter(s => trackOf(s) === t);
+    if (roadmapTrack === "all" && !steps.length) return "";
+    const all = state.roadmap.filter(s => trackOf(s) === t);
+    return `<div class="grv-track-head">${TRACK_LABEL[t]} <small>${all.filter(s => s.status === "Completed").length}/${all.length} · ${pctOf(all)}%</small></div>`
+      + (steps.length ? steps.map(stepCard).join("") : `<p class="grv-roadmap-empty">No steps here yet.</p>`);
+  }).join("");
+  $("#roadmapGrid").innerHTML = html || `<p class="grv-roadmap-empty">No steps yet — click “+ Add step”.</p>`;
+}
+
+function stepCard(s) {
+  return `
     <div class="grv-step-card ${s.status === "Completed" ? "done" : ""}" data-id="${s.id}">
       <div class="grv-step-top">
         <span class="grv-step-num">STEP ${String(s.step).padStart(2, "0")}</span>
@@ -364,8 +382,16 @@ function renderRoadmap() {
         <span class="grv-step-date">${s.completedAt ? "✓ " + fmtDate(s.completedAt) : ""}</span>
       </div>
     </div>
-  `).join("");
+  `;
 }
+
+$("#roadmapTracks").addEventListener("click", e => {
+  const chip = e.target.closest(".grv-chip");
+  if (!chip) return;
+  roadmapTrack = chip.dataset.track;
+  $$("#roadmapTracks .grv-chip").forEach(c => c.classList.toggle("active", c === chip));
+  renderRoadmap();
+});
 
 $("#roadmapFilters").addEventListener("click", e => {
   const chip = e.target.closest(".grv-chip");
@@ -399,8 +425,11 @@ $("#roadmapGrid").addEventListener("click", e => {
 
 function stepModal(step) {
   const isNew = !step;
-  const nextNum = state.roadmap.length ? Math.max(...state.roadmap.map(s => s.step)) + 1 : 0;
+  const curTrack = step ? trackOf(step) : (roadmapTrack === "all" ? "Web" : roadmapTrack);
+  const sameTrack = state.roadmap.filter(s => trackOf(s) === curTrack);
+  const nextNum = sameTrack.length ? Math.max(...sameTrack.map(s => Number(s.step) || 0)) + 1 : 1;
   openModal(isNew ? "Add roadmap step" : "Edit step", [
+    { key: "track", label: "Track", type: "select", options: TRACKS, value: curTrack },
     { key: "step", label: "Step number", type: "number", value: isNew ? nextNum : step.step },
     { key: "title", label: "Title", value: step?.title || "" },
     { key: "desc", label: "Description", type: "textarea", value: step?.desc || "" },

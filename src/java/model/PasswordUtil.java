@@ -28,21 +28,26 @@ public final class PasswordUtil {
         return PREFIX + "$" + ITERATIONS + "$" + b64.encodeToString(salt) + "$" + b64.encodeToString(dk);
     }
 
+    /**
+     * Prints a hash to paste into the user table's password column:
+     *   java -cp out/classes model.PasswordUtil "your-password"
+     */
+    public static void main(String[] args) {
+        if (args.length != 1 || args[0].isEmpty()) {
+            System.err.println("Usage: java -cp <classes> model.PasswordUtil \"your-password\"");
+            System.exit(1);
+        }
+        System.out.println(hash(args[0]));
+    }
+
     public static boolean isHashed(String stored) {
         return stored != null && stored.startsWith(PREFIX + "$");
     }
 
-    /**
-     * Checks a password. Also accepts a legacy plain-text value so an existing
-     * admin can still sign in once; the caller then replaces it with hash().
-     */
+    /** Checks a password against a stored PBKDF2 hash. Anything that is not a hash never matches. */
     public static boolean verify(String password, String stored) {
-        if (password == null || stored == null) {
+        if (password == null || !isHashed(stored)) {
             return false;
-        }
-        if (!isHashed(stored)) {
-            return MessageDigest.isEqual(password.getBytes(java.nio.charset.StandardCharsets.UTF_8),
-                    stored.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         }
         String[] p = stored.split("\\$");
         if (p.length != 4) {

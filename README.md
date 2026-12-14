@@ -28,7 +28,7 @@ Visitors, contact messages and admin activity are tracked from real usage.
 | **Security** | PBKDF2-HMAC-SHA256 (210k iterations), session fixation protection, CSRF header check, rate limiting per IP and per account, honeypot, CSP, HSTS, `HttpOnly` + `Secure` + `SameSite=Strict` cookies |
 | **Performance** | ETag / `304 Not Modified` on the content API, WebP images, lazy loading, animations that stop when idle or hidden |
 | **Accessibility** | Skip link, ARIA labels, visible focus, keyboard-friendly menu, respects `prefers-reduced-motion` |
-| **SEO** | Absolute Open Graph / Twitter tags and canonical URL injected by the server, JSON-LD, `robots.txt`, `sitemap.xml`, custom 404 |
+| **SEO** | Content written into the HTML by the server, absolute Open Graph / Twitter tags and canonical URL, JSON-LD, `robots.txt`, `sitemap.xml`, custom 404 |
 | **Quality** | JUnit 5 tests and a GitHub Actions pipeline that compiles, tests and builds the Docker image |
 
 ---
@@ -110,7 +110,7 @@ flowchart LR
 │   └── images/
 ├── lib/              # Dependency jars
 ├── Dockerfile
-└── .github/workflows/ci.yml
+└── .github/workflows/  # ci.yml, keep-alive.yml
 ```
 
 ---
@@ -124,7 +124,10 @@ flowchart LR
    CREATE DATABASE amaan_naleem;
    ```
    Tables are created on first run (`hibernate.hbm2ddl.auto=update`). Insert one admin row into `user` with
-   `verification = 'verified'`. A plain-text password is upgraded to a PBKDF2 hash on the first sign-in.
+   `verification = 'verified'` and a PBKDF2 hash as the password (plain-text passwords are rejected):
+   ```bash
+   java -cp build/web/WEB-INF/classes model.PasswordUtil "your-password"
+   ```
 2. Set the environment variables (or `-D` JVM options in GlassFish):
    ```
    DB_URL=jdbc:mysql://127.0.0.1:3306/amaan_naleem?useSSL=false&allowPublicKeyRetrieval=true
@@ -151,14 +154,27 @@ docker run -p 8080:8080 -e DB_URL=... -e DB_USER=... -e DB_PASSWORD=... -e TRUST
 | `DB_NAME` | `amaan_naleem` | |
 | `DB_USER` / `DB_PASSWORD` | | |
 | `DB_SSL_MODE` | `VERIFY_IDENTITY` | default; TiDB Cloud requires TLS |
-| `SITE_URL` | `https://YOUR-RENDER-URL.onrender.com` | used in link previews and the sitemap |
+| `SITE_URL` | `https://your-site.onrender.com` | used in link previews and the sitemap |
 | `TRUSTED_PROXY_HOPS` | `1` | default; Render has one proxy in front |
 | `DEMO_MODE` | `true` | shows the read-only demo button |
 | `RESEND_API_KEY` | `re_...` | optional: email alerts for new messages |
 | `NOTIFY_EMAIL` | your email | optional |
 
-To stop the free instance sleeping, point a free uptime monitor (UptimeRobot, cron-job.org) at
-`/api/health` every 10 minutes.
+**Keep the free instance awake.** Render's free tier sleeps after 15 minutes without traffic, and a sleeping
+server can make Google index an empty page. `.github/workflows/keep-alive.yml` pings `/api/health` every 10
+minutes: add a repository variable `SITE_URL` (Settings → Secrets and variables → Actions → Variables).
+A free uptime monitor (UptimeRobot, cron-job.org) on the same URL is a good backup, since GitHub can delay
+scheduled runs.
+
+**First paint without waiting.** `HomePage` writes the current content into `index.html`, so the projects, bio
+and skills are in the first response; `/api/site` is only used to stay in sync afterwards.
+
+## Getting it on Google
+
+1. Set `SITE_URL` on Render to the final address (a custom domain if you have one).
+2. Add the site in [Google Search Console](https://search.google.com/search-console) (URL-prefix property,
+   verify with the HTML-tag method or DNS).
+3. Submit `/sitemap.xml`, then use **URL inspection → Request indexing** on the home page.
 
 ---
 

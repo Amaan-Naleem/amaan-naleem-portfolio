@@ -379,6 +379,15 @@ input, textarea, select { font-family: inherit; font-size: 14px; }
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 14px;
 }
+.grv-track-head {
+  grid-column: 1 / -1;
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin: 10px 0 -2px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--grv-line);
+  font-family: var(--grv-font-display); font-size: 17px; color: var(--grv-ink);
+}
+.grv-track-head small { font-family: inherit; font-size: 12px; color: var(--grv-gold); letter-spacing: .5px; }
+.grv-roadmap-empty { grid-column: 1 / -1; color: var(--grv-muted, #888); font-size: 14px; padding: 8px 0; }
 .grv-step-card {
   background: var(--grv-paper);
   border: 1px solid var(--grv-line);
@@ -860,8 +869,6 @@ input, textarea, select { font-family: inherit; font-size: 14px; }
 /* ---------- hidden really means hidden (beats display rules on classes) ---------- */
 [hidden] { display: none !important; }
 
-/* the roadmap card is retired: the activity card takes the full width */
-.grv-dash-grid { grid-template-columns: 1fr; }
 
 /* ---------- skills: category instead of percentage bars ---------- */
 .grv-skill-cat {

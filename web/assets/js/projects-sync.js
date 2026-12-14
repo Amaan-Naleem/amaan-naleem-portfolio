@@ -7,6 +7,7 @@
 (function () {
   const grid = document.getElementById('projectsGrid');
   const counter = document.getElementById('projectCount');
+  const counterWrap = document.getElementById('projectsCountWrap');
   const filterBar = document.getElementById('projectFilters');
   if (!grid) return;
 
@@ -134,6 +135,7 @@
     if (waiting) {
       grid.innerHTML = waitingNote(st) + (st === 'error' ? '' : skeleton(3));
       if (counter) counter.textContent = '…';
+      if (counterWrap) counterWrap.hidden = true;
       if (filterBar) filterBar.hidden = true;
       return;
     }
@@ -141,6 +143,7 @@
       ? projects.map((p, i) => cardHTML(p, i, live)).join('')
       : '<p class="projects-empty">New projects are being added. Meanwhile, see my work on <a href="https://github.com/Amaan-Naleem" target="_blank" rel="noopener">GitHub</a>.</p>';
     if (counter) counter.textContent = projects.length;
+    if (counterWrap) counterWrap.hidden = !projects.length;
     renderFilters(projects);
     applyFilter();
     if (!live) document.dispatchEvent(new CustomEvent('reveal-refresh'));
