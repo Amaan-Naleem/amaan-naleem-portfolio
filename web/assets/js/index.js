@@ -173,3 +173,13 @@ form.addEventListener('submit', async e => {
     }).observe(counter, { childList: true, characterData: true, subtree: true });
   }
 })();
+
+/* ---------- hero "Projects shipped" card mirrors the project list ---------- */
+(function () {
+  const el = document.getElementById('heroProjects');
+  if (!el || !window.siteGet) return;
+  const set = () => { const n = window.siteGet('projects').length; el.textContent = n ? String(n).padStart(2, '0') : '—'; };
+  document.addEventListener('site-data', set);
+  document.addEventListener('site-state', set);
+  set();
+})();

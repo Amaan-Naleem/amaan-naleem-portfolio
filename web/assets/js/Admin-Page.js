@@ -16,7 +16,7 @@ let demoMode = false;                        // read-only demo session (server t
 const defaults = () => ({
   projects: [], skills: [], education: [], experience: [], posts: [],
   files: [], categories: [], tags: [], social: [], roadmap: [],
-  settings: { name: "Amaan Naleem", bio: DEFAULT_BIO, headline: DEFAULT_HEADLINE, photo: "", theme: "light" },
+  settings: { name: "Amaan", bio: DEFAULT_BIO, headline: DEFAULT_HEADLINE, photo: "", theme: "light" },
   seo: { title: "Amaan Naleem | Software Engineering Student & Java Developer", desc: "", keys: "" },
   cv: null
 });

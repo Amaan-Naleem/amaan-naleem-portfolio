@@ -1,139 +1,34 @@
-/* Error Notification Styles */
+/* ═══ sign-in error toast — forest 3D glass ═══ */
 .error-notification {
-    position: fixed;
-    top: 20px;
-    right: -400px;
-    width: 350px;
-    background: #fff;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-    overflow: hidden;
-    z-index: 9999;
-    opacity: 0;
-    transform: translateX(0);
-    transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  position: fixed; top: 96px; right: 20px; z-index: 2000;
+  width: min(380px, calc(100vw - 32px));
+  border-radius: 18px; overflow: hidden;
+  background: linear-gradient(165deg, rgba(48, 30, 24, .92), rgba(20, 12, 10, .94));
+  backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 138, 122, .28);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 210, .12), 0 4px 0 #120806, 0 24px 50px -16px rgba(0, 0, 0, .8);
+  color: #f6ece8; font-family: 'Inter', system-ui, sans-serif;
+  transform: translateX(120%) rotateY(-20deg); opacity: 0; transform-origin: right center;
 }
-
-.error-notification.show-notification {
-    right: 20px;
-    opacity: 1;
-    transform: translateX(0) scale(1);
-    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
-}
-
-.error-notification.hide-notification {
-    right: -400px;
-    opacity: 0;
-    transform: translateX(0) scale(0.8);
-}
-
-.notification-content {
-    display: flex;
-    align-items: flex-start;
-    padding: 18px;
-    position: relative;
-    z-index: 1;
-}
-
-.notification-border {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 6px;
-    height: 100%;
-    background: linear-gradient(to bottom, #ff4444, #ff6666);
-}
-
-.error-icon {
-    margin-right: 15px;
-    flex-shrink: 0;
-}
-
-.error-icon svg {
-    width: 28px;
-    height: 28px;
-    color: #ff4444;
-}
-
-.error-content {
-    flex-grow: 1;
-}
-
-.error-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-}
-
-.error-title {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 600;
-    color: #333;
-}
-
-.error-time {
-    font-size: 12px;
-    color: #888;
-}
-
-.error-message {
-    margin: 0;
-    font-size: 14px;
-    color: #555;
-    line-height: 1.4;
-}
-
-.close-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    margin-left: 15px;
-    cursor: pointer;
-    color: #999;
-    transition: color 0.2s;
-}
-
-.close-btn svg {
-    width: 20px;
-    height: 20px;
-}
-
-.close-btn:hover {
-    color: #333;
-}
-
-.error-progress {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 4px;
-    background: rgba(255, 68, 68, 0.2);
-    animation: progressAnimation 5s linear forwards;
-}
-
-/* Animations */
-@keyframes progressAnimation {
-    0% { width: 100%; }
-    100% { width: 0%; }
-}
-
-@keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
-    20%, 40%, 60%, 80% { transform: translateX(5px); }
-}
-
-/* Optional: Add a subtle pulse effect for attention */
-@keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0.4); }
-    70% { box-shadow: 0 0 0 10px rgba(255, 68, 68, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(255, 68, 68, 0); }
-}
-
-.error-notification.show-notification {
-    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both, pulse 2s 0.5s;
+.error-notification.show-notification { animation: toast-in .55s cubic-bezier(.2, .9, .2, 1) forwards; }
+.error-notification.hide-notification { animation: toast-out .3s ease forwards; }
+.notification-border { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(#ff8a7a, #f2c46d); }
+.notification-content { display: flex; gap: 14px; padding: 16px 16px 18px 20px; align-items: flex-start; }
+.error-icon { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: #ff8a7a; background: rgba(255, 138, 122, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); }
+.error-icon svg { width: 20px; height: 20px; }
+.error-content { flex: 1; min-width: 0; }
+.error-header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.error-title { font: 500 17px/1.2 'Fraunces', Georgia, serif; }
+.error-time { font: 11px 'JetBrains Mono', monospace; color: rgba(246, 236, 232, .5); }
+.error-message { margin-top: 4px; font-size: 14px; color: rgba(246, 236, 232, .78); line-height: 1.5; }
+.close-btn { flex: none; width: 32px; height: 32px; border: 0; border-radius: 10px; background: transparent; color: rgba(246, 236, 232, .55); display: grid; place-items: center; cursor: pointer; }
+.close-btn:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+.close-btn svg { width: 16px; height: 16px; }
+.error-progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: linear-gradient(90deg, #ff8a7a, #f2c46d); transform-origin: left; animation: toast-progress 5s linear forwards; }
+@keyframes toast-in { to { transform: none; opacity: 1; } }
+@keyframes toast-out { to { transform: translateX(30px); opacity: 0; } }
+@keyframes toast-progress { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .error-notification.show-notification { animation: none; transform: none; opacity: 1; }
+  .error-progress { animation: none; }
 }

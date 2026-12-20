@@ -11,7 +11,7 @@
 (function () {
   const DEFAULTS = {
     settings: {
-      name: 'Amaan Naleem',
+      name: 'Amaan',
       headline: 'Final-year Software Engineering undergraduate building full-stack Java web applications and native Android apps, from the database schema to the interface. Looking for a software engineering internship.',
       bio: "I'm Amaan, a final-year BSc (Hons) Software Engineering undergraduate at Birmingham City University, studying through the Java Institute for Advanced Technology in Sri Lanka.\n\nMost of my work is full-stack Java: Jakarta EE and servlet back ends with JPA/Hibernate and MySQL, JSON APIs, and responsive front ends written in plain HTML, CSS and JavaScript. I also build native Android apps in Java with Firebase.\n\nOutside university I run SŌU MUSC, my own fragrance brand, and built its website. I share what I learn on my programming channel, voidSyntax."
     },
@@ -98,14 +98,14 @@
     if (s.name) {
       const [first, last] = splitName(s.name);
       const logo = last ? `${esc(first)} <span>${esc(last)}</span>` : esc(first);
-      const navLogo = $('.nav-logo'), foot = $('.footer-brand'), hero = $('.hero-name');
+      const navLogo = $('.nav-logo .logo-text') || $('.nav-logo'), foot = $('.footer-brand'), hero = $('.hero-name');
       if (navLogo) navLogo.innerHTML = logo;
       if (foot) foot.innerHTML = logo;
       if (hero) hero.innerHTML = last ? `${esc(first)} <span class="accent">${esc(last)}.</span>` : `<span class="accent">${esc(first)}.</span>`;
       document.title = `${s.name} | Full-Stack Java Developer`;
     }
     const ft = $('.footer-text');
-    if (ft) ft.textContent = `© ${new Date().getFullYear()} ${s.name || 'Amaan Naleem'}. Designed and built by me.`;
+    if (ft) ft.textContent = `© ${new Date().getFullYear()} ${s.name || 'Amaan'}. Designed and built by me.`;
 
     const t = $('.hero-tagline');
     if (t && s.headline) t.textContent = s.headline;

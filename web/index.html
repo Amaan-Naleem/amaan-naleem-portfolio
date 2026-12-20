@@ -3,23 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Amaan Naleem | Full-Stack Java Developer</title>
+<title>Amaan | Full-Stack Java Developer</title>
 <meta name="description" content="Amaan Naleem, final-year BSc (Hons) Software Engineering undergraduate (Birmingham City University / Java Institute). Full-stack Java, web and Android projects. Open to software engineering internships.">
 <meta name="author" content="Amaan Naleem">
-<meta name="theme-color" content="#1a3a1a">
+<meta name="theme-color" content="#07110c">
 <link rel="canonical" href="%BASE_URL%/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="%BASE_URL%/">
-<meta property="og:site_name" content="Amaan Naleem">
+<meta property="og:site_name" content="Amaan">
 <meta property="og:locale" content="en_GB">
-<meta property="og:title" content="Amaan Naleem | Full-Stack Java Developer &amp; Software Engineering Undergraduate">
+<meta property="og:title" content="Amaan | Full-Stack Java Developer &amp; Software Engineering Undergraduate">
 <meta property="og:description" content="Full-stack Java, web and Android projects: Jakarta EE, Hibernate, MySQL, JavaScript, Firebase. Open to internships.">
 <meta property="og:image" content="%BASE_URL%/images/og-image.jpg">
 <meta property="og:image:alt" content="Amaan Naleem, Software Engineering undergraduate and full-stack Java developer">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Amaan Naleem | Full-Stack Java Developer &amp; Software Engineering Undergraduate">
+<meta name="twitter:title" content="Amaan | Full-Stack Java Developer &amp; Software Engineering Undergraduate">
 <meta name="twitter:description" content="Full-stack Java, web and Android projects: Jakarta EE, Hibernate, MySQL, JavaScript, Firebase. Open to internships.">
 <meta name="twitter:image" content="%BASE_URL%/images/og-image.jpg">
 <script type="application/ld+json">
@@ -30,8 +30,9 @@
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/index.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/index.css?v=6">
+<link rel="stylesheet" href="assets/css/nav3d.css?v=2">
 <!-- without JavaScript, nothing waits for a scroll animation: show everything -->
 <noscript><style>.reveal { opacity: 1 !important; transform: none !important; animation: none !important; }</style></noscript>
 </head>
@@ -39,22 +40,27 @@
 
 <a class="skip-link" href="#main">Skip to content</a>
 <div id="scroll-progress" aria-hidden="true"></div>
-<canvas id="particle-canvas" aria-hidden="true"></canvas>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
 <div class="cursor" id="cursor" aria-hidden="true"></div>
 <div class="cursor-follower" id="cursor-follower" aria-hidden="true"></div>
 
 <nav id="navbar" aria-label="Main">
-  <a href="#hero" class="nav-logo">Amaan <span>Naleem</span></a>
-  <button class="nav-hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
-    <span></span><span></span><span></span>
-  </button>
-  <ul class="nav-links" id="nav-links">
-    <li><a href="#about">About</a></li>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#resume">Resume</a></li>
-    <li><a href="#contact" class="nav-cta">Get In Touch</a></li>
-  </ul>
+  <div class="nav-shell">
+    <span class="nav-sheen" aria-hidden="true"></span>
+    <a href="#hero" class="nav-logo"><span class="logo-orb" aria-hidden="true"><i></i></span><span class="logo-text">Amaan</span></a>
+    <ul class="nav-links" id="nav-links">
+      <li class="nav-indicator" aria-hidden="true"></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Work</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#resume">Education</a></li>
+      <li><a href="#contact" class="nav-cta">Let's talk</a></li>
+    </ul>
+    <button class="nav-hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="nav-links">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
 </nav>
 
 <noscript><p class="noscript-note">This portfolio loads its projects with JavaScript. Please enable it, or see my work on <a href="https://github.com/Amaan-Naleem">GitHub</a>.</p></noscript>
@@ -63,29 +69,31 @@
 
 <!-- ═══ HERO ═══ -->
 <section id="hero">
-  <div class="hero-bg-shapes" aria-hidden="true">
-    <div class="shape shape-1"></div>
-    <div class="shape shape-2"></div>
-    <div class="shape shape-3"></div>
-  </div>
   <div class="hero-content">
-    <p class="hero-eyebrow">Software Engineering Undergraduate · Full-Stack Java Developer</p>
-    <h1 class="hero-name">Amaan <span class="accent">Naleem.</span></h1>
+    <p class="hero-eyebrow"><span class="status-dot" aria-hidden="true"></span>Open to internships · on-site or remote</p>
+    <h1 class="hero-name"><span class="accent">Amaan.</span></h1>
+    <p class="hero-role">Full-stack Java developer &amp; Software Engineering undergraduate</p>
     <p class="hero-tagline">Final-year Software Engineering undergraduate building full-stack Java web applications and native Android apps, from the database schema to the interface. Looking for a software engineering internship.</p>
     <div class="hero-ctas">
-      <a href="#projects" class="btn-primary">View Projects ↓</a>
+      <a href="#projects" class="btn-primary">View my work <span aria-hidden="true">→</span></a>
       <a href="cv" class="btn-secondary" data-cv hidden target="_blank" rel="noopener">Download CV</a>
-      <a href="#contact" class="btn-secondary">Contact Me</a>
+      <a href="#contact" class="btn-secondary">Contact me</a>
     </div>
     <div class="hero-meta">
-      <p class="hero-status"><span class="status-dot" aria-hidden="true"></span>Open to internships · on-site or remote</p>
       <div class="hero-socials" id="heroSocials" hidden></div>
     </div>
   </div>
-  <div class="hero-scroll" aria-hidden="true">
-    <div class="scroll-line"></div>
-    Scroll
-  </div>
+
+  <ul class="hero-stats" aria-label="At a glance">
+    <li class="stat"><span class="stat-label">Projects shipped</span><strong class="stat-value" id="heroProjects">—</strong><span class="stat-note">Web · Enterprise · Android</span></li>
+    <li class="stat"><span class="stat-label">Degree</span><strong class="stat-value">BSc (Hons)</strong><span class="stat-note">Software Engineering · BCU</span></li>
+    <li class="stat"><span class="stat-label">Core stack</span><strong class="stat-value">Java EE</strong><span class="stat-note">Hibernate · MySQL · JS</span></li>
+    <li class="stat"><span class="stat-label">Based in</span><strong class="stat-value">Galle</strong><span class="stat-note">Sri Lanka · GMT+5:30</span></li>
+  </ul>
+
+  <a href="#about" class="hero-scroll" aria-label="Scroll to About">
+    <span class="scroll-line" aria-hidden="true"></span>Scroll
+  </a>
 </section>
 
 <!-- ═══ TECH STRIP ═══ -->
@@ -100,7 +108,7 @@
       <div class="about-image-frame">
         <picture>
           <source srcset="images/about-portrait.webp?v=3" type="image/webp">
-          <img src="images/about-portrait.jpg?v=3" alt="Illustrated portrait of Amaan Naleem" class="about-avatar-image" width="800" height="1067" loading="lazy" decoding="async">
+          <img src="images/about-portrait.jpg?v=3" alt="Illustrated portrait of Amaan" class="about-avatar-image" width="800" height="1067" loading="lazy" decoding="async">
         </picture>
       </div>
       <div class="about-accent-box">
@@ -110,7 +118,7 @@
     </div>
     <div class="about-text reveal reveal-delay-2">
       <div class="section-header section-header-left">
-        <p class="section-label">Who I Am</p>
+        <p class="section-label">About</p>
         <h2 class="section-title">Building <em>reliable</em> software, end to end</h2>
       </div>
       <div id="aboutBio"></div>
@@ -128,8 +136,8 @@
 <section id="projects">
   <div class="projects-inner">
     <div class="section-header reveal">
-      <p class="section-label">Portfolio</p>
-      <h2 class="section-title">Selected <em>Work</em></h2>
+      <p class="section-label">Selected work</p>
+      <h2 class="section-title">Things I've <em>built</em></h2>
       <p class="section-sub">Full-stack web, enterprise Java and Android projects, each with its source code where it is public.</p>
       <p class="projects-count" id="projectsCountWrap" hidden>Projects: <span id="projectCount">0</span></p>
     </div>
@@ -157,7 +165,7 @@
 <section id="resume">
   <div class="resume-inner">
     <div class="section-header reveal">
-      <p class="section-label">My Journey</p>
+      <p class="section-label">Journey</p>
       <h2 class="section-title">My <em>Education</em></h2>
     </div>
     <div class="resume-grid single">
@@ -172,7 +180,7 @@
     </div>
     <div class="resume-download reveal" data-cv hidden>
       <p>Want the full picture? My CV covers my projects, modules and skills in detail.</p>
-      <a href="cv" class="btn-primary" target="_blank" rel="noopener">⬇ Download CV (PDF)</a>
+      <a href="cv" class="btn-primary" target="_blank" rel="noopener">Download CV (PDF)</a>
     </div>
   </div>
 </section>
@@ -188,13 +196,15 @@
     </div>
 
     <form class="contact-form reveal reveal-delay-2" id="contactForm" novalidate>
-      <div class="form-group">
-        <label for="f-name">Your name</label>
-        <input type="text" id="f-name" name="name" autocomplete="name" maxlength="100" required>
-      </div>
-      <div class="form-group">
-        <label for="f-email">Email address</label>
-        <input type="email" id="f-email" name="email" autocomplete="email" maxlength="100" required>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="f-name">Your name</label>
+          <input type="text" id="f-name" name="name" autocomplete="name" maxlength="100" required>
+        </div>
+        <div class="form-group">
+          <label for="f-email">Email address</label>
+          <input type="email" id="f-email" name="email" autocomplete="email" maxlength="100" required>
+        </div>
       </div>
       <div class="form-group">
         <label for="f-subject">Subject <span class="optional">(optional)</span></label>
@@ -209,7 +219,7 @@
         <label for="f-website">Website</label>
         <input type="text" id="f-website" name="website" tabindex="-1" autocomplete="off">
       </div>
-      <button type="submit" class="btn-send">Send Message ✦</button>
+      <button type="submit" class="btn-send">Send message <span aria-hidden="true">→</span></button>
       <p class="form-status" id="formStatus" role="status" aria-live="polite" hidden></p>
     </form>
   </div>
@@ -219,24 +229,28 @@
 
 <!-- ═══ FOOTER ═══ -->
 <footer>
-  <div class="footer-brand">Amaan <span>Naleem</span></div>
-  <div class="footer-meta">
-    <p class="footer-text">© Amaan Naleem. Designed and built by me.</p>
-    <p class="footer-privacy">This site counts visits with a random ID (browser, device type, time zone; no IP addresses stored). If you send a message, your name and email are kept with it so I can reply. No third-party trackers.</p>
+  <div class="footer-top">
+    <div class="footer-brand">Amaan</div>
+    <div class="footer-socials" id="footerSocials" hidden></div>
   </div>
-  <div class="footer-socials" id="footerSocials" hidden></div>
-  <a href="Admin-SignIn.html" class="footer-admin" rel="nofollow">Admin panel</a>
+  <div class="footer-meta">
+    <p class="footer-text">© Amaan. Designed and built by me.</p>
+    <p class="footer-privacy">This site counts visits with a random ID (browser, device type, time zone; no IP addresses stored). If you send a message, your name and email are kept with it so I can reply. No third-party trackers.</p>
+    <a href="Admin-SignIn.html" class="footer-admin" rel="nofollow">Admin panel</a>
+  </div>
 </footer>
 
 <button id="back-to-top" aria-label="Back to top">↑</button>
 
 <!-- current content, written in by the server (HomePage) so the page renders without waiting for /api/site -->
 <script id="site-data" type="application/json">%SITE_DATA%</script>
-<script src="assets/js/site-sync.js?v=3"></script>
-<script src="assets/js/projects-sync.js?v=3"></script>
-<script src="assets/js/skills-sync.js?v=3"></script>
-<script src="assets/js/content-sync.js?v=3"></script>
-<script src="assets/js/motion.js?v=3"></script>
-<script src="assets/js/index.js?v=3"></script>
+<script src="assets/js/site-sync.js?v=5"></script>
+<script src="assets/js/projects-sync.js?v=4"></script>
+<script src="assets/js/skills-sync.js?v=4"></script>
+<script src="assets/js/content-sync.js?v=4"></script>
+<script src="assets/js/motion.js?v=6"></script>
+<script src="assets/js/index.js?v=4"></script>
+<script src="assets/js/vendor/three.min.js?v=0.160.0" defer></script>
+<script src="assets/js/scene.js?v=7" defer></script>
 </body>
 </html>

@@ -95,3 +95,21 @@ function hidePremiumError() {
   n.classList.add('hide-notification');
   setTimeout(() => n.remove(), 300);
 }
+/* ---------- 3D tilt on the sign-in card ---------- */
+(function () {
+  const card = document.getElementById('signinCard');
+  const mq = q => (window.matchMedia ? matchMedia(q).matches : false);
+  if (!card || mq('(prefers-reduced-motion: reduce)') || !mq('(hover: hover) and (pointer: fine)')) return;
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+    card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+    card.style.setProperty('--ry', ((x - 0.5) * 8).toFixed(2) + 'deg');
+    card.style.setProperty('--rx', ((0.5 - y) * 8).toFixed(2) + 'deg');
+  }, { passive: true });
+  card.addEventListener('mouseleave', () => {
+    card.style.setProperty('--rx', '0deg');
+    card.style.setProperty('--ry', '0deg');
+  });
+})();

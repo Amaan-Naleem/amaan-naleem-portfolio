@@ -1,10 +1,8 @@
 /* ═══════════════════════════════════════
-   SHARED MOTION — custom cursor + floating leaves
-   Used by index.html and Admin-SignIn.html.
-   • Cursor only on mouse/trackpad devices, never on touch.
+   SHARED MOTION — custom cursor + 3D navbar
+   Used by index.html and Admin-SignIn.html (the 3D background is scene.js).
+   • Cursor and tilt only on mouse/trackpad devices, never on touch.
    • Nothing animates when the user prefers reduced motion.
-   • The leaf loop pauses while the tab is hidden; the cursor loop
-     runs only while the follower is moving.
 ═══════════════════════════════════════ */
 (function () {
   const mq = q => (window.matchMedia ? window.matchMedia(q).matches : false);
@@ -44,62 +42,56 @@
     }
   }
 
-  /* ---------- floating leaves ---------- */
-  const canvas = document.getElementById('particle-canvas');
-  if (!canvas) return;
-  if (reduce) { canvas.remove(); return; }
+  /* ---------- 3D navbar ---------- */
+  const nav = document.getElementById('navbar');
+  const shell = nav && nav.querySelector('.nav-shell');
+  if (!shell) return;
 
-  const ctx = canvas.getContext('2d');
-  const COLORS = ['#4e7c45', '#6b8c5e', '#3d6b7a', '#c9a96e', '#2d4a2d'];
-  const COUNT = window.innerWidth < 700 ? 24 : 50;
-  let W = 0, H = 0, running = true;
-
-  function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
+  /* tilt toward the pointer + light that follows it */
+  if (fine && !reduce) {
+    shell.addEventListener('mousemove', e => {
+      const r = shell.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      shell.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+      shell.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+      shell.style.setProperty('--ry', ((x - 0.5) * 6).toFixed(2) + 'deg');
+      shell.style.setProperty('--rx', ((0.5 - y) * 10).toFixed(2) + 'deg');
+    }, { passive: true });
+    shell.addEventListener('mouseleave', () => {
+      shell.style.setProperty('--rx', '0deg');
+      shell.style.setProperty('--ry', '0deg');
+    });
   }
-  resize();
-  window.addEventListener('resize', resize, { passive: true });
 
-  function leaf(initial) {
-    return {
-      x: Math.random() * W,
-      y: initial ? Math.random() * H : -20,
-      size: Math.random() * 4 + 2,
-      speed: Math.random() * 0.7 + 0.25,
-      drift: (Math.random() - 0.5) * 0.5,
-      rot: Math.random() * Math.PI * 2,
-      rotSpd: (Math.random() - 0.5) * 0.03,
-      alpha: Math.random() * 0.35 + 0.15,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)]
+  /* sliding indicator: follows the hovered link, rests on the section in view */
+  const list = shell.querySelector('.nav-links');
+  const pill = list && list.querySelector('.nav-indicator');
+  if (list && pill) {
+    const links = [...list.querySelectorAll('a:not(.nav-cta)')];
+    const moveTo = a => {
+      if (!a || innerWidth <= 820) { pill.style.opacity = '0'; return; }
+      const li = a.parentElement;
+      pill.style.left = (li.offsetLeft + a.offsetLeft) + 'px';
+      pill.style.width = a.offsetWidth + 'px';
+      pill.style.opacity = '1';
     };
+    const rest = () => moveTo(links.find(a => a.hasAttribute('aria-current')));
+    links.forEach(a => a.addEventListener('mouseenter', () => moveTo(a)));
+    list.addEventListener('mouseleave', rest);
+    new MutationObserver(rest).observe(list, { attributes: true, subtree: true, attributeFilter: ['aria-current'] });
+    addEventListener('resize', rest, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(rest);
+    rest();
   }
-  const leaves = Array.from({ length: COUNT }, () => leaf(true));
 
-  function frame() {
-    if (!running) return;
-    ctx.clearRect(0, 0, W, H);
-    for (const p of leaves) {
-      p.y += p.speed;
-      p.x += p.drift + Math.sin(p.y * 0.02) * 0.5;
-      p.rot += p.rotSpd;
-      if (p.y > H + 20) Object.assign(p, leaf(false));
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      ctx.globalAlpha = p.alpha;
-      ctx.fillStyle = p.color;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, p.size, p.size * 2, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-    requestAnimationFrame(frame);
-  }
-  document.addEventListener('visibilitychange', () => {
-    const was = running;
-    running = !document.hidden;
-    if (running && !was) requestAnimationFrame(frame);
-  });
-  requestAnimationFrame(frame);
+  /* hide while scrolling down, come back when scrolling up */
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    const menuOpen = list && list.classList.contains('open');
+    if (menuOpen || y < 240) { nav.classList.remove('nav-hidden'); lastY = y; return; }
+    if (Math.abs(y - lastY) < 8) return;
+    nav.classList.toggle('nav-hidden', y > lastY);
+    lastY = y;
+  }, { passive: true });
 })();
