@@ -40,7 +40,7 @@ public class AdminSite extends HttpServlet {
         if (!Api.requireAdmin(req, res)) {
             return;
         }
-        JsonObject body = Api.readBody(req);
+        JsonObject body = Api.readBody(req, Api.MAX_ADMIN_BODY);
         JsonObject r = new JsonObject();
         r.addProperty("status", false);
         if (body.entrySet().isEmpty()) {
@@ -67,10 +67,8 @@ public class AdminSite extends HttpServlet {
             r.addProperty("status", true);
         } catch (Exception e) {
             tx.rollback();
-            log("Request failed", e);
-            Throwable root = e;
-            while (root.getCause() != null && root.getCause() != root) { root = root.getCause(); }
-            r.addProperty("message", "Could not save: " + root.getMessage());
+            log("Site save failed", e);
+            r.addProperty("message", "Could not save. Check the server log.");
         } finally {
             s.close();
         }

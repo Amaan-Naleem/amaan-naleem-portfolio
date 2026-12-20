@@ -130,13 +130,61 @@ public final class Api {
         json(res, r);
     }
 
+    /** Public endpoints (contact, track, sign-in) never need more than this. */
+    public static final int MAX_BODY = 64 * 1024;
+
+    /** Admin content saves can carry images and the CV as base64. */
+    public static final int MAX_ADMIN_BODY = 20 * 1024 * 1024;
+
     public static JsonObject readBody(HttpServletRequest req) throws IOException {
+        return readBody(req, MAX_BODY);
+    }
+
+    /** Reads a JSON body of at most max characters; anything larger (or invalid) gives an empty object. */
+    public static JsonObject readBody(HttpServletRequest req, int max) throws IOException {
         req.setCharacterEncoding("UTF-8");
+        if (req.getContentLengthLong() > max) {
+            return new JsonObject();
+        }
         try {
-            JsonObject o = GSON.fromJson(req.getReader(), JsonObject.class);
+            JsonObject o = GSON.fromJson(new LimitedReader(req.getReader(), max), JsonObject.class);
             return o == null ? new JsonObject() : o;
         } catch (Exception e) {
             return new JsonObject();
+        }
+    }
+
+    /** Stops reading after max characters, even when the client sent no Content-Length. */
+    private static final class LimitedReader extends java.io.FilterReader {
+        private long left;
+
+        LimitedReader(java.io.Reader in, long max) {
+            super(in);
+            this.left = max;
+        }
+
+        @Override
+        public int read() throws IOException {
+            if (left <= 0) {
+                throw new IOException("Body too large");
+            }
+            int c = super.read();
+            if (c != -1) {
+                left--;
+            }
+            return c;
+        }
+
+        @Override
+        public int read(char[] buf, int off, int len) throws IOException {
+            if (left <= 0) {
+                throw new IOException("Body too large");
+            }
+            int n = super.read(buf, off, (int) Math.min(len, left));
+            if (n > 0) {
+                left -= n;
+            }
+            return n;
         }
     }
 

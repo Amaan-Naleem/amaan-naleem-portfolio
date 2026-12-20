@@ -22,8 +22,9 @@ public class SeoFiles extends HttpServlet {
             res.setContentType("text/plain");
             res.getWriter().write("User-agent: *\n"
                     + "Allow: /\n"
-                    + "Disallow: /Admin-\n"
                     + "Disallow: /api/\n"
+                    + "Disallow: /AdminSignIn\n"          // admin pages are kept out by their noindex header, which Google must be allowed to read
+
                     + "Sitemap: " + base + "/sitemap.xml\n");
         } else {
             res.setContentType("application/xml");

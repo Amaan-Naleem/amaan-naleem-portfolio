@@ -24,7 +24,14 @@ public class AdminAction extends HttpServlet {
         }
         JsonObject b = Api.readBody(req);
         String action = Api.str(b, "action", 30);
-        int id = b.has("id") && !b.get("id").isJsonNull() ? b.get("id").getAsInt() : 0;
+        int id = 0;
+        try {
+            if (b.has("id") && !b.get("id").isJsonNull()) {
+                id = b.get("id").getAsInt();
+            }
+        } catch (RuntimeException e) {
+            id = 0;                                  // malformed id: treated as "not found"
+        }
 
         JsonObject r = new JsonObject();
         r.addProperty("status", false);

@@ -11,6 +11,8 @@ import org.hibernate.cfg.Configuration;
  *   DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD   (hosted, e.g. TiDB Cloud on port 4000)
  *   DB_SSL_MODE   DISABLED | REQUIRED | VERIFY_IDENTITY   (default VERIFY_IDENTITY for DB_HOST)
  *
+ * DB_SCHEMA   validate | update | none   (Hibernate schema handling, default update)
+ *
  * The old Railway names (MYSQLHOST, MYSQLPORT, MYSQLDATABASE, MYSQLUSER, MYSQLPASSWORD) still work.
  */
 public class HibernateUtil {
@@ -35,6 +37,12 @@ public class HibernateUtil {
                 url = "jdbc:mysql://" + host + ":" + port + "/" + db
                         + "?sslMode=" + ssl
                         + "&characterEncoding=UTF-8&connectionTimeZone=UTC";
+            }
+
+            // DB_SCHEMA=validate in production once the tables exist (default "update" creates them on first run)
+            String schema = env("DB_SCHEMA");
+            if (schema != null && schema.matches("^(validate|update|none)$")) {
+                cfg.setProperty("hibernate.hbm2ddl.auto", schema);
             }
 
             if (url != null) {
