@@ -47,41 +47,6 @@ form.addEventListener('submit', async e => {
   btn.classList.remove('loading');
 });
 
-/* ---------- read-only demo (shown only when the server has DEMO_MODE=true) ---------- */
-const demoBox = document.getElementById('demoBox');
-const demoBtn = document.getElementById('demoBtn');
-
-fetch('AdminSignIn', { cache: 'no-store' })
-  .then(r => r.json())
-  .then(j => {
-    if (!j.demo) return;
-    demoBox.hidden = false;
-    if (new URLSearchParams(location.search).has('demo')) demoBtn.focus();
-  })
-  .catch(() => {});
-
-demoBtn.addEventListener('click', async () => {
-  demoBtn.disabled = true;
-  try {
-    const r = await fetch('AdminSignIn', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-      body: JSON.stringify({ demo: true })
-    });
-    const j = await r.json().catch(() => ({}));
-    if (r.ok && j.status) {
-      document.getElementById('successTitle').textContent = 'Welcome to the demo';
-      document.getElementById('successOverlay').classList.add('show');
-      setTimeout(() => location.replace('Admin-Page.html'), 900);
-      return;
-    }
-    showPremiumError(j.message || 'The demo is not available right now.');
-  } catch {
-    showPremiumError('Could not reach the server. Please try again.');
-  }
-  demoBtn.disabled = false;
-});
-
 /* ---------- error toast ---------- */
 function showPremiumError(message) {
   let n = document.getElementById('premium-error-notification');
