@@ -12,11 +12,17 @@
 </p>
 
 <p align="center">
+  <a href="https://amaan-naleem.onrender.com"><img src="https://img.shields.io/badge/Live_site-amaan--naleem.onrender.com-c9a96e?style=for-the-badge&logo=render&logoColor=1a3a1a&labelColor=f5f0e8" alt="Live site"></a>
+</p>
+
+<p align="center">
   A full-stack, database-backed personal portfolio with its own secure admin panel, built with
   <b>Java Servlets, Hibernate and MySQL</b> and no front-end framework.<br>
   Every piece of content is managed from the dashboard and stored in the database.
   Visitors, contact messages and admin activity are tracked from real usage.
 </p>
+
+<p align="center"><img src=".github/readme/stats.svg" width="100%" alt="210k PBKDF2 iterations · 11 REST endpoints · 5 Hibernate entities · 0 front-end frameworks"></p>
 
 <p align="center"><img src=".github/readme/divider.svg" width="100%" alt=""></p>
 
@@ -118,6 +124,8 @@ flowchart LR
 
 ## Running locally
 
+<p align="center"><img src=".github/readme/terminal.svg" width="100%" alt="Building and running the Docker image, then checking /api/health"></p>
+
 **Prerequisites:** JDK 8+, GlassFish 5, MySQL 8, NetBeans.
 
 1. Create the database:
@@ -193,5 +201,8 @@ java -jar junit-platform-console-standalone.jar -cp out/classes:out/test-classes
 
 **Amaan Naleem**, BSc (Hons) Software Engineering undergraduate (Birmingham City University · Java Institute)
 
+- Portfolio: [amaan-naleem.onrender.com](https://amaan-naleem.onrender.com)
 - GitHub: [@Amaan-Naleem](https://github.com/Amaan-Naleem)
 - LinkedIn: [amaan-naleem-developer](https://www.linkedin.com/in/amaan-naleem-developer)
+
+<p align="center"><img src=".github/readme/footer.svg" width="100%" alt="Thanks for visiting"></p>
