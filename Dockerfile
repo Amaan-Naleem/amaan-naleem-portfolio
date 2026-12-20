@@ -17,7 +17,8 @@ RUN mkdir -p classes \
  && rm -f /usr/local/tomcat/webapps/ROOT/WEB-INF/glassfish-web.xml \
  && cp -r classes/. /usr/local/tomcat/webapps/ROOT/WEB-INF/classes/ \
  && cp lib/*.jar /usr/local/tomcat/webapps/ROOT/WEB-INF/lib/ \
- && rm -rf /build
+ && rm -rf /build \
+ && sed -i 's/port="8005"/port="-1"/' /usr/local/tomcat/conf/server.xml
 
 WORKDIR /usr/local/tomcat
 

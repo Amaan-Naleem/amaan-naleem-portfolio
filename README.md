@@ -26,7 +26,6 @@
 |---|---|
 | **Admin CMS** | Edit settings, projects, skills, education, experience, social links and the CV without redeploying |
 | **Live dashboard** | Visitors online now, total views, contact messages and an activity log, refreshed every few seconds |
-| **Read-only demo** | Recruiters can open the real dashboard; the server rejects every write and hides personal data |
 | **Email alerts** | New contact messages are emailed to me through the Resend API (plain `HttpURLConnection`, no extra jar) |
 | **Security** | PBKDF2-HMAC-SHA256 (210k iterations), session fixation protection, CSRF header check, rate limiting per IP and per account, honeypot, CSP, HSTS, `HttpOnly` + `Secure` + `SameSite=Strict` cookies |
 | **Performance** | ETag / `304 Not Modified` on the content API, WebP images, lazy loading, animations that stop when idle or hidden |
@@ -50,7 +49,7 @@ flowchart LR
 - **Public page** (`index.html`): static HTML/CSS/JS. Content comes from `/api/site` and is cached in
   `localStorage`, so repeat visits render instantly and then refresh.
 - **Admin page** (`Admin-Page.html`): talks only to `/api/admin/*`. Every write needs a valid session **and**
-  the `X-Requested-With` header, and demo sessions are refused.
+  the `X-Requested-With` header.
 - **Filters**: `SecurityHeaders` adds CSP, HSTS and the other headers to every response.
 
 ### Why it is built this way
@@ -87,8 +86,7 @@ flowchart LR
 | GET    | `/api/health`        | Public | Health check (database ping)              |
 | GET    | `/cv`                | Public | Download the CV                           |
 | GET    | `/robots.txt`, `/sitemap.xml` | Public | Generated with the site's address |
-| GET    | `/AdminSignIn`       | Public | Whether the demo is enabled               |
-| POST   | `/AdminSignIn`       | Public | Admin login, or `{ "demo": true }`        |
+| POST   | `/AdminSignIn`       | Public | Admin login                               |
 | GET/POST | `/api/admin/site`  | Admin  | Read / save site content                  |
 | GET    | `/api/admin/live`    | Admin  | Live stats, visitors, messages, activity  |
 | POST   | `/api/admin/action`  | Admin  | Mark read, delete, log entries            |
@@ -157,9 +155,8 @@ docker run -p 8080:8080 -e DB_URL=... -e DB_USER=... -e DB_PASSWORD=... -e TRUST
 | `DB_NAME` | `amaan_naleem` | |
 | `DB_USER` / `DB_PASSWORD` | | |
 | `DB_SSL_MODE` | `VERIFY_IDENTITY` | default; TiDB Cloud requires TLS |
-| `SITE_URL` | `https://your-site.onrender.com` | used in link previews and the sitemap |
+| `SITE_URL` | `https://amaan-naleem.onrender.com` | used in link previews and the sitemap |
 | `TRUSTED_PROXY_HOPS` | `1` | default; Render has one proxy in front |
-| `DEMO_MODE` | `true` | shows the read-only demo button |
 | `RESEND_API_KEY` | `re_...` | optional: email alerts for new messages |
 | `NOTIFY_EMAIL` | your email | optional |
 
