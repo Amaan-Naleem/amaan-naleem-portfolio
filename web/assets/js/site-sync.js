@@ -6,14 +6,14 @@
    Loaded FIRST; the other *-sync.js files listen to "site-data"
    (new content) and "site-state" (loading / waking / ready / error).
    Projects and skills have NO defaults: while the free-tier server
-   wakes up, the page shows skeleton cards instead of "0 projects".
+   wakes up, the page shows skeletons instead of "0 projects".
 ═══════════════════════════════════ */
 (function () {
   const DEFAULTS = {
     settings: {
       name: 'Amaan',
-      headline: 'Final-year Software Engineering undergraduate building full-stack Java web applications and native Android apps, from the database schema to the interface. Looking for a software engineering internship.',
-      bio: "I'm Amaan, a final-year BSc (Hons) Software Engineering undergraduate at Birmingham City University, studying through the Java Institute for Advanced Technology in Sri Lanka.\n\nMost of my work is full-stack Java: Jakarta EE and servlet back ends with JPA/Hibernate and MySQL, JSON APIs, and responsive front ends written in plain HTML, CSS and JavaScript. I also build native Android apps in Java with Firebase.\n\nOutside university I run SŌU MUSC, my own fragrance brand, and built its website. I share what I learn on my programming channel, voidSyntax."
+      headline: 'Web apps in Java Servlets, Hibernate and MySQL, and Android apps in Java and Firebase. I write the schema, the server code and the interface.',
+      bio: "I'm a software engineering undergraduate at Birmingham City University, studying through the Java Institute in Sri Lanka.\n\nI like owning the whole path of a feature. In ByteMart that meant designing the order tables, writing the checkout so that stock and order items save together or not at all, and building the page the customer uses.\n\nOutside university I run SŌU MUSC, a small fragrance brand, and voidSyntax, a programming channel."
     },
     skills: [],
     projects: [],
@@ -87,21 +87,13 @@
   }
   window.SITE_STATE = lastStr ? 'cached' : 'loading';
 
-  function splitName(n) {
-    const p = n.trim().split(/\s+/);
-    return p.length < 2 ? [n.trim(), ''] : [p.slice(0, -1).join(' '), p[p.length - 1]];
-  }
-
   function apply() {
     const s = window.siteGet('settings');
 
     if (s.name) {
-      const [first, last] = splitName(s.name);
-      const logo = last ? `${esc(first)} <span>${esc(last)}</span>` : esc(first);
-      const navLogo = $('.nav-logo .logo-text') || $('.nav-logo'), foot = $('.footer-brand'), hero = $('.hero-name');
-      if (navLogo) navLogo.innerHTML = logo;
-      if (foot) foot.innerHTML = logo;
-      if (hero) hero.innerHTML = last ? `${esc(first)} <span class="accent">${esc(last)}.</span>` : `<span class="accent">${esc(first)}.</span>`;
+      const navLogo = $('.nav-logo .logo-text'), hero = $('.hero-name');
+      if (navLogo) navLogo.textContent = s.name;
+      if (hero) hero.textContent = s.name;
       document.title = `${s.name} | Full-Stack Java Developer`;
     }
     const ft = $('.footer-text');
@@ -116,22 +108,11 @@
         .map(p => `<p class="about-bio">${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('');
     }
 
-    /* the about photo is the file in index.html (images/about-portrait.*);
+    /* the hero photo is the file in index.html (images/about-portrait.*);
        a photo saved in Admin → Settings is not used on the public page */
 
     /* CV buttons appear only when a CV is uploaded in Admin → CV */
     document.querySelectorAll('[data-cv]').forEach(el => { el.hidden = !(window.SITE || {}).hasCv; });
-
-    /* the gold badge on the photo follows the first education entry */
-    const edu = window.siteGet('education')[0];
-    const big = $('#accentBig'), small = $('#accentSmall');
-    if (edu && big && small) {
-      const parts = String(edu.period || '').split('·').map(x => x.trim()).filter(Boolean);
-      const extra = parts.length > 1 ? parts.pop() : '';
-      const m = String(edu.title || '').match(/^(BSc|BEng|MSc|HND|Diploma)(\s*\(Hons\))?/i);
-      big.textContent = extra || (m ? m[0] : 'Studying');
-      small.textContent = [String(edu.title || '').replace(m ? m[0] : '', '').trim(), parts.join(' · ')].filter(Boolean).join(' · ');
-    }
   }
 
   let retries = 0, retryTimer = null, loading = false;

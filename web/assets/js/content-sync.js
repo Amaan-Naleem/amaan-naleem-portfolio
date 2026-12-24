@@ -48,8 +48,6 @@
     if (expCol) expCol.hidden = !expItems.length;
     const grid = document.querySelector('.resume-grid');
     if (grid) grid.classList.toggle('single', !expItems.length);
-    const title = document.querySelector('#resume .section-title');
-    if (title) title.innerHTML = expItems.length ? 'Education &amp; <em>Experience</em>' : 'My <em>Education</em>';
     if (edu) edu.innerHTML = timeline(window.siteGet('education'));
 
     const links = window.siteGet('social')
@@ -65,15 +63,8 @@
         </a>`).join('') + `
         <div class="contact-link contact-link-static">
           <span class="contact-link-icon" aria-hidden="true">${SVG_ICONS.pin}</span>
-          <span>Galle, Sri Lanka · Open to on-site (Colombo) and remote internships</span>
+          <span>Galle, Sri Lanka</span>
         </div>`;
-    }
-
-    const hero = document.getElementById('heroSocials');
-    if (hero) {
-      hero.innerHTML = links.map(s => `
-        <a href="${esc(s.url)}" class="hero-social" aria-label="${esc(s.platform)}"${s.url.startsWith('mailto:') ? '' : ' target="_blank" rel="noopener"'}>${icon(s.platform)}</a>`).join('');
-      hero.hidden = !links.length;
     }
 
     const foot = document.getElementById('footerSocials');

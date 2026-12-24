@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#07110c">
-<link rel="stylesheet" href="assets/css/Admin-Page.css?v=3">
+<link rel="stylesheet" href="assets/css/Admin-Page.css?v=4">
 </head>
 <body>
 
@@ -37,6 +37,7 @@
 
       <p class="grv-nav-label">Content</p>
       <button class="grv-nav-item" data-section="projects"><span>▣</span> Projects</button>
+      <button class="grv-nav-item" data-section="demos"><span>▶</span> Live Demos</button>
       <button class="grv-nav-item" data-section="skills"><span>✎</span> Skills</button>
       <button class="grv-nav-item" data-section="journey"><span>✦</span> Experience &amp; Education</button>
       <button class="grv-nav-item" data-section="posts" hidden><span>✍</span> Blog Posts</button>
@@ -182,6 +183,20 @@
         <div class="grv-empty" id="projectEmpty">
           <p class="grv-empty-mark">✦</p>
           <p>No projects yet. Add your first project to see it on the portfolio.</p>
+        </div>
+      </section>
+
+      <!-- LIVE DEMOS -->
+      <section class="grv-section" id="section-demos">
+        <div class="grv-section-head">
+          <div>
+            <h3>Live Demos</h3>
+            <p>Shown in the Demos section and as buttons on each project</p>
+          </div>
+          <button class="grv-btn" id="addDemoBtn">+ Add demo</button>
+        </div>
+        <div class="grv-card">
+          <ul class="grv-skill-list grv-demo-list" id="demoList"></ul>
         </div>
       </section>
 
@@ -472,7 +487,7 @@
 <!-- TOASTS -->
 <div class="grv-toasts" id="toasts"></div>
 
-<script src="assets/js/Admin-Page.js?v=6"></script>
+<script src="assets/js/Admin-Page.js?v=7"></script>
 <script src="assets/js/vendor/three.min.js?v=0.160.0" defer></script>
 <script src="assets/js/scene.js?v=7" defer></script>
 </body>

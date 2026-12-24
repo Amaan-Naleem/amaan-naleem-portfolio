@@ -1,14 +1,12 @@
 /* ═══════════════════════════════════
-   PAGE BEHAVIOUR — nav, scroll reveal, contact form, polish.
-   Cursor + leaves live in motion.js.
+   PAGE BEHAVIOUR — menu, current section, contact form.
+   Scrolling is the browser's own; animations are CSS (index.css).
 ═══════════════════════════════════ */
 
-/* ---------- navbar ---------- */
+/* ---------- menu ---------- */
 const navbar = document.getElementById('navbar');
 const navLinks = document.getElementById('nav-links');
 const hamburger = document.getElementById('hamburger');
-
-window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', window.scrollY > 60), { passive: true });
 
 hamburger.addEventListener('click', () => {
   const open = navLinks.classList.toggle('open');
@@ -48,29 +46,6 @@ document.addEventListener('click', e => {
   }, { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('main section[id]').forEach(sec => spy.observe(sec));
 })();
-
-/* ---------- scroll reveal (re-scans when cards are rendered) ---------- */
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
-}, { threshold: 0.12 });
-function observeReveals() {
-  document.querySelectorAll('.reveal:not(.visible)').forEach(el => observer.observe(el));
-}
-observeReveals();
-document.addEventListener('reveal-refresh', observeReveals);
-
-/* ---------- smooth scrolling for in-page links ---------- */
-document.querySelectorAll('a[href^="#"]').forEach(a => {
-  a.addEventListener('click', e => {
-    const id = a.getAttribute('href');
-    const target = id.length > 1 && document.querySelector(id);
-    if (target) {
-      e.preventDefault();
-      target.scrollIntoView({ behavior: 'smooth' });
-      history.replaceState(null, '', id);
-    }
-  });
-});
 
 /* ---------- contact form ---------- */
 const form = document.getElementById('contactForm');
@@ -122,64 +97,3 @@ form.addEventListener('submit', async e => {
   btn.disabled = false;
   btn.textContent = old;
 });
-
-/* ---------- polish: progress bar, back-to-top, card tilt, counter ---------- */
-(function () {
-  const mm = q => (window.matchMedia ? window.matchMedia(q).matches : false);
-  const reduce = mm('(prefers-reduced-motion: reduce)');
-  const fine = mm('(hover: hover) and (pointer: fine)');
-
-  const bar = document.getElementById('scroll-progress');
-  const top = document.getElementById('back-to-top');
-  function onScroll() {
-    const h = document.documentElement.scrollHeight - innerHeight;
-    if (bar) bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')';
-    if (top) top.classList.toggle('show', scrollY > 600);
-  }
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-  if (top) top.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
-
-  if (fine && !reduce) {
-    const SEL = '.project-card';
-    document.addEventListener('mousemove', e => {
-      const c = e.target.closest && e.target.closest(SEL);
-      if (!c) return;
-      const r = c.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-      c.style.transition = 'transform .12s ease-out, box-shadow .4s';
-      c.style.transform = 'perspective(900px) rotateX(' + (-y * 4).toFixed(2) + 'deg) rotateY(' + (x * 5).toFixed(2) + 'deg) translateY(-6px)';
-    }, { passive: true });
-    document.addEventListener('mouseout', e => {
-      const c = e.target.closest && e.target.closest(SEL);
-      if (c && !c.contains(e.relatedTarget)) { c.style.transition = ''; c.style.transform = ''; }
-    });
-  }
-
-  const counter = document.getElementById('projectCount');
-  if (counter && !reduce) {
-    let shown = 0;
-    new MutationObserver(() => {
-      const to = parseInt(counter.textContent, 10) || 0;
-      if (to === shown || counter.dataset.busy) return;
-      counter.dataset.busy = '1';
-      const from = shown, t0 = performance.now();
-      (function step(t) {
-        const k = Math.min(1, (t - t0) / 700);
-        counter.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
-        if (k < 1) requestAnimationFrame(step);
-        else { shown = to; setTimeout(() => delete counter.dataset.busy, 0); }
-      })(t0);
-    }).observe(counter, { childList: true, characterData: true, subtree: true });
-  }
-})();
-
-/* ---------- hero "Projects shipped" card mirrors the project list ---------- */
-(function () {
-  const el = document.getElementById('heroProjects');
-  if (!el || !window.siteGet) return;
-  const set = () => { const n = window.siteGet('projects').length; el.textContent = n ? String(n).padStart(2, '0') : '—'; };
-  document.addEventListener('site-data', set);
-  document.addEventListener('site-state', set);
-  set();
-})();

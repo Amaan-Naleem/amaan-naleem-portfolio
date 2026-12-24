@@ -318,6 +318,11 @@ input, textarea, select { font-family: inherit; font-size: 15px; color: var(--gr
 .grv-skill-right { display: flex; align-items: center; gap: 10px; }
 .grv-skill-cat { justify-self: start; padding: 4px 12px; border-radius: 99px; background: rgba(158, 212, 122, .12); color: #d6f0b8; border: 1px solid rgba(158, 212, 122, .25); font-size: 12px; font-weight: 500; }
 
+.grv-demo-list li { grid-template-columns: minmax(0, 1fr) auto auto; }
+.grv-demo-list small { overflow-wrap: anywhere; }
+.grv-demo-list a { color: var(--grv-pine); }
+.grv-demo-list .is-off { opacity: .6; }
+
 /* ---------------- timeline ---------------- */
 .grv-timeline { list-style: none; }
 .grv-timeline li { position: relative; padding: 0 80px 20px 24px; border-left: 2px solid rgba(158, 212, 122, .2); margin-left: 6px; }

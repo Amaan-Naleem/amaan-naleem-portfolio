@@ -206,7 +206,7 @@ function log(type, msg) {
 
 /* ---------------- navigation ---------------- */
 const titles = {
-  dashboard: "Dashboard", roadmap: "Learning Roadmap", projects: "Projects", skills: "Skills",
+  dashboard: "Dashboard", roadmap: "Learning Roadmap", projects: "Projects", demos: "Live Demos", skills: "Skills",
   journey: "Experience & Education", posts: "Blog Posts", categories: "Categories & Tags",
   users: "Users", messages: "Messages", files: "File Manager", resume: "Resume / CV",
   social: "Social Links", settings: "Settings", seo: "SEO", activity: "Activity Log", backup: "Backup & Export"
@@ -456,6 +456,7 @@ $("#addStepBtn").addEventListener("click", () => stepModal(null));
 
 /* ---------------- projects ---------------- */
 function renderProjects() {
+  renderDemos();
   const grid = $("#projectGrid");
   grid.innerHTML = state.projects.map(p => `
     <div class="grv-project-card" data-id="${p.id}">
@@ -513,7 +514,7 @@ function projectModal(proj) {
     { key: "featured", label: "Featured on homepage", type: "select", options: ["No", "Yes"], value: proj?.featured ? "Yes" : "No" }
   ], v => {
     if (!v.title) return toast("Title is required", "!");
-    const data = { ...v, featured: v.featured === "Yes", link: "", tags: v.tags.split(",").map(t => t.trim()).filter(Boolean), highlights: String(v.highlights || "").split("\n").map(t => t.trim()).filter(Boolean) };
+    const data = { ...v, featured: v.featured === "Yes", demo: webUrl(v.demo), link: "", tags: v.tags.split(",").map(t => t.trim()).filter(Boolean), highlights: String(v.highlights || "").split("\n").map(t => t.trim()).filter(Boolean) };
     if (isNew) {
       state.projects.unshift({ id: uid(), ...data });
       log("add", `Added project "${v.title}"`);
@@ -527,6 +528,67 @@ function projectModal(proj) {
   });
 }
 $("#addProjectBtn").addEventListener("click", () => projectModal(null));
+
+/* ---------------- live demos ----------------
+   Stored on the project itself (demo, demoLabel, demoNote, demoVideo, demoHidden),
+   so the project and its demo can never get out of step. */
+function webUrl(u) {                       // "shop.onrender.com" → "https://shop.onrender.com"
+  u = String(u || "").trim();
+  return !u || /^https?:\/\//i.test(u) ? u : "https://" + u.replace(/^\/+/, "");
+}
+const hasDemo = p => !!(p.demo || p.link || p.demoVideo);
+
+function renderDemos() {
+  $("#demoList").innerHTML = state.projects.filter(hasDemo).map(p => {
+    const url = webUrl(p.demo || p.link || p.demoVideo);
+    return `
+    <li data-id="${esc(p.id)}">
+      <div class="grv-skill-name${p.demoHidden ? " is-off" : ""}">${esc(p.title)}<small><a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a></small></div>
+      <div class="grv-skill-cat">${p.demoHidden ? "Hidden" : esc(p.demoLabel || "Live demo")}</div>
+      <div class="grv-skill-right">
+        <button class="grv-icon-btn" data-act="edit" title="Edit demo" aria-label="Edit ${esc(p.title)} demo">✎</button>
+        <button class="grv-icon-btn" data-act="del" title="Remove demo" aria-label="Remove ${esc(p.title)} demo">✕</button>
+      </div>
+    </li>`;
+  }).join("") || `<li style="border:none;color:var(--grv-ink-soft)">No demos yet. Press "+ Add demo".</li>`;
+}
+
+$("#demoList").addEventListener("click", e => {
+  const li = e.target.closest("li[data-id]");
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  if (!li || !act) return;
+  const proj = state.projects.find(p => p.id === li.dataset.id);
+  if (act === "edit") return demoModal(proj);
+  Object.assign(proj, { demo: "", link: "", demoLabel: "", demoNote: "", demoVideo: "", demoHidden: false });
+  save(); renderProjects();
+  log("delete", `Removed the demo of "${proj.title}"`);
+  toast("Demo removed", "✕");
+});
+
+function demoModal(proj) {
+  const free = state.projects.filter(p => !hasDemo(p));
+  if (!proj && !free.length) return toast(state.projects.length ? "Every project already has a demo" : "Add a project first", "!");
+  openModal(proj ? `Edit demo: ${proj.title}` : "Add demo", [
+    ...(proj ? [] : [{ key: "project", label: "Project", type: "select", options: free.map(p => p.title), value: free[0].title }]),
+    { key: "demo", label: "Demo link (website, or APK download page)", value: proj?.demo || proj?.link || "", placeholder: "https://" },
+    { key: "demoLabel", label: "Button text", value: proj?.demoLabel || "Live demo", placeholder: "Live demo" },
+    { key: "demoNote", label: "Short note for visitors", type: "textarea", value: proj?.demoNote || "" },
+    { key: "demoVideo", label: "Video link (optional)", value: proj?.demoVideo || "", placeholder: "https://youtu.be/..." },
+    { key: "show", label: "Show on portfolio", type: "select", options: ["Yes", "No"], value: proj?.demoHidden ? "No" : "Yes" }
+  ], v => {
+    const target = proj || free.find(p => p.title === v.project);
+    const demo = webUrl(v.demo), demoVideo = webUrl(v.demoVideo);
+    if (!demo && !demoVideo) return toast("Add a demo link or a video link", "!");
+    for (const u of [demo, demoVideo]) {
+      if (u) { try { new URL(u); } catch { return toast("That link is not valid", "!"); } }
+    }
+    Object.assign(target, { demo, link: "", demoLabel: v.demoLabel, demoNote: v.demoNote, demoVideo, demoHidden: v.show === "No" });
+    log(proj ? "edit" : "add", `${proj ? "Updated" : "Added"} the demo of "${target.title}"`);
+    toast(proj ? "Demo updated" : "Demo added");
+    save(); renderProjects(); closeModal();
+  });
+}
+$("#addDemoBtn").addEventListener("click", () => demoModal(null));
 
 /* ---------------- skills ---------------- */
 function renderSkills() {
@@ -1135,14 +1197,15 @@ $("#projectsFileInput").addEventListener("change", e => {
         desc: String(p.desc || ""),
         highlights: toArr(p.highlights).map(t => t.trim()).filter(Boolean),
         github: String(p.github || ""),
-        demo: String(p.demo || ""),
-        link: "",
         category: String(p.category || ""),
         tags: toArr(p.tags).map(t => t.trim()).filter(Boolean),
         icon: String(p.icon || ""),
         img: String(p.img || ""),
         featured: !!p.featured
       };
+      /* demo fields only when the file has them, so an older file never wipes saved demos */
+      if (p.demo) { data.demo = webUrl(p.demo); data.link = ""; }
+      ["demoLabel", "demoNote", "demoVideo"].forEach(k => { if (p[k]) data[k] = String(p[k]); });
       if (data.category && !state.categories.includes(data.category)) state.categories.push(data.category);
       const old = state.projects.find(x => String(x.title || "").toLowerCase().trim() === title.toLowerCase());
       if (old) { Object.assign(old, data); updated++; }
