@@ -167,6 +167,19 @@ main, footer { position: relative; z-index: 1; }
 .timeline-item { background: var(--black); }
 .timeline-desc { margin-top: 10px; max-width: 62ch; color: var(--grey); }
 
+@keyframes menu-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
+/* ═══ certificates ═══ */
+.cert-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 6px; }
+.cert-links a { padding-block: 10px; font-weight: 700; text-decoration-color: var(--lime); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.cert-links a:hover { color: var(--lime); }
+.cert-box { margin: auto; padding: 0; width: fit-content; max-width: min(1100px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); background: var(--black); color: var(--bone); border: 1px solid var(--line); overflow: auto; }
+.cert-box[open] { animation: menu-in .45s var(--out); }
+.cert-box::backdrop { background: rgba(0, 0, 0, .8); }
+.cert-bar { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 12px 12px 20px; background: var(--black); font-weight: 700; line-height: 1.25; }
+.cert-bar .btn { min-height: 44px; flex: none; }
+.cert-box img { width: 100%; min-width: min(560px, calc(100vw - 26px)); min-height: 200px; }
+
 /* ═══ contact: dark, lime only on what you can press ═══ */
 #contact { background: var(--black); padding-block: clamp(72px, 9vw, 140px); border-top: 1px solid var(--line); }
 .contact-inner { display: grid; grid-template-columns: repeat(2, 1fr); gap: 48px clamp(32px, 5vw, 80px); }
@@ -246,7 +259,6 @@ footer { background: var(--black); border-top: 1px solid var(--line); padding-bl
   .nav-links a[aria-current] { box-shadow: none; color: var(--lime); }
   .nav-links .nav-cv { margin: 20px 0 0; padding: 12px 18px; font-weight: 900; }
 
-  @keyframes menu-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
   .hero-portrait { width: 100%; right: 0; top: calc(var(--nav) + 84px); bottom: auto; height: 118vw; }
   .hero-portrait img { object-position: 50% 0; }
   .hero-title { font-size: calc((100vw - 2 * var(--pad)) / 5.05); padding-top: 70vw; }

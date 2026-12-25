@@ -14,7 +14,7 @@ let demoMode = false;                        // read-only demo session (server t
 
 /* ---------------- default state (empty — no demo data) ---------------- */
 const defaults = () => ({
-  projects: [], skills: [], education: [], experience: [], posts: [],
+  projects: [], skills: [], education: [], experience: [], certificates: [], posts: [],
   files: [], categories: [], tags: [], social: [], roadmap: [],
   settings: { name: "Amaan", bio: DEFAULT_BIO, headline: DEFAULT_HEADLINE, photo: "", theme: "light" },
   seo: { title: "Amaan Naleem | Software Engineering Student & Java Developer", desc: "", keys: "" },
@@ -206,7 +206,7 @@ function log(type, msg) {
 
 /* ---------------- navigation ---------------- */
 const titles = {
-  dashboard: "Dashboard", roadmap: "Learning Roadmap", projects: "Projects", demos: "Live Demos", skills: "Skills",
+  dashboard: "Dashboard", roadmap: "Learning Roadmap", projects: "Projects", demos: "Live Demos", certificates: "Certificates", skills: "Skills",
   journey: "Experience & Education", posts: "Blog Posts", categories: "Categories & Tags",
   users: "Users", messages: "Messages", files: "File Manager", resume: "Resume / CV",
   social: "Social Links", settings: "Settings", seo: "SEO", activity: "Activity Log", backup: "Backup & Export"
@@ -242,6 +242,10 @@ function openModal(title, fields, onSave) {
       wrap.innerHTML = `<label>${esc(f.label)}</label>
         <div class="grv-img-preview" id="f-${f.key}-preview">${f.value ? `<img src="${f.value}">` : "Click to choose an image"}</div>
         <input type="file" id="f-${f.key}" accept="image/*" hidden data-value="${esc(f.value || "")}">`;
+    } else if (f.type === "file") {
+      wrap.innerHTML = `<label>${esc(f.label)}</label>
+        <div class="grv-img-preview" id="f-${f.key}-preview"></div>
+        <input type="file" id="f-${f.key}" accept="image/png,image/jpeg,image/webp,application/pdf" hidden>`;
     } else if (f.type === "textarea") {
       wrap.innerHTML = `<label>${esc(f.label)}</label><textarea id="f-${f.key}" rows="3">${esc(f.value || "")}</textarea>`;
     } else if (f.type === "select") {
@@ -270,6 +274,26 @@ function openModal(title, fields, onSave) {
         } catch { toast("That image could not be read", "!"); }
       });
     }
+    if (f.type === "file") {                    // a picture (shrunk) or a small PDF
+      const input = $("#f-" + f.key), preview = $("#f-" + f.key + "-preview");
+      const show = d => {
+        input.dataset.value = d || "";
+        preview.innerHTML = !d ? "Click to choose a picture or PDF" : d.startsWith("data:image/") ? `<img src="${d}" alt="">` : "PDF ready. Click to change it";
+      };
+      show(f.value);
+      preview.addEventListener("click", () => input.click());
+      input.addEventListener("change", async () => {
+        const file = input.files[0];
+        if (!file) return;
+        try {
+          if (file.type !== "application/pdf") return show(await resizeImage(file, 1500));
+          if (file.size > 1024 * 1024) return toast("That PDF is over 1 MB. Use a screenshot of it instead", "!");
+          const r = new FileReader();
+          r.onload = () => show(r.result);
+          r.readAsDataURL(file);
+        } catch { toast("That file could not be read", "!"); }
+      });
+    }
     if (f.type === "range") {
       $("#f-" + f.key).addEventListener("input", e => $("#f-" + f.key + "-out").textContent = e.target.value);
     }
@@ -279,7 +303,7 @@ function openModal(title, fields, onSave) {
     const values = {};
     fields.forEach(f => {
       const el = $("#f-" + f.key);
-      values[f.key] = f.type === "image" ? el.dataset.value : f.type === "range" ? Number(el.value) : el.value.trim();
+      values[f.key] = f.type === "image" || f.type === "file" ? el.dataset.value : f.type === "range" ? Number(el.value) : el.value.trim();
     });
     onSave(values);
   };
@@ -528,6 +552,55 @@ function projectModal(proj) {
   });
 }
 $("#addProjectBtn").addEventListener("click", () => projectModal(null));
+
+/* ---------------- certificates ---------------- */
+function renderCertificates() {
+  $("#certList").innerHTML = state.certificates.map(c => `
+    <li data-id="${esc(c.id)}">
+      <div class="grv-skill-name">${esc(c.title)}<small>${esc([c.issuer, c.date].filter(Boolean).join(" · "))}</small></div>
+      <div class="grv-skill-cat">${!c.data ? "No file" : c.data.startsWith("data:application/pdf") ? "PDF" : "Picture"}</div>
+      <div class="grv-skill-right">
+        <button class="grv-icon-btn" data-act="up" title="Move up" aria-label="Move ${esc(c.title)} up">↑</button>
+        <button class="grv-icon-btn" data-act="edit" title="Edit" aria-label="Edit ${esc(c.title)}">✎</button>
+        <button class="grv-icon-btn" data-act="del" title="Delete" aria-label="Delete ${esc(c.title)}">✕</button>
+      </div>
+    </li>`).join("") || `<li style="border:none;color:var(--grv-ink-soft)">No certificates yet. Press "+ Add certificate".</li>`;
+}
+
+$("#certList").addEventListener("click", e => {
+  const li = e.target.closest("li[data-id]");
+  const act = e.target.closest("[data-act]")?.dataset.act;
+  if (!li || !act) return;
+  const i = state.certificates.findIndex(c => c.id === li.dataset.id), cert = state.certificates[i];
+  if (act === "edit") return certModal(cert);
+  if (act === "up") {
+    if (i === 0) return;
+    state.certificates.splice(i - 1, 0, state.certificates.splice(i, 1)[0]);
+  } else {
+    state.certificates.splice(i, 1);
+    log("delete", `Deleted certificate "${cert.title}"`);
+    toast("Certificate removed", "✕");
+  }
+  save(); renderCertificates();
+});
+
+function certModal(cert) {
+  openModal(cert ? "Edit certificate" : "Add certificate", [
+    { key: "title", label: "Certificate name", value: cert?.title || "" },
+    { key: "issuer", label: "Issued by", value: cert?.issuer || "" },
+    { key: "date", label: "Date", value: cert?.date || "", placeholder: "Aug 2026" },
+    { key: "data", label: "Picture or PDF (public, so cover ID numbers first)", type: "file", value: cert?.data || "" },
+    { key: "url", label: "Verify link (optional)", value: cert?.url || "", placeholder: "https://" }
+  ], v => {
+    if (!v.title) return toast("Certificate name is required", "!");
+    v.url = webUrl(v.url);
+    if (cert) Object.assign(cert, v); else state.certificates.push({ id: uid(), ...v });
+    log(cert ? "edit" : "add", `${cert ? "Updated" : "Added"} certificate "${v.title}"`);
+    toast(cert ? "Certificate updated" : "Certificate added");
+    save(); renderCertificates(); closeModal();
+  });
+}
+$("#addCertBtn").addEventListener("click", () => certModal(null));
 
 /* ---------------- live demos ----------------
    Stored on the project itself (demo, demoLabel, demoNote, demoVideo, demoHidden),
@@ -1224,7 +1297,7 @@ $("#projectsFileInput").addEventListener("change", e => {
 
 /* ---------------- boot ---------------- */
 function renderAll() {
-  renderDashboard(); renderRoadmap(); renderProjects(); renderSkills(); renderJourney();
+  renderDashboard(); renderRoadmap(); renderProjects(); renderSkills(); renderJourney(); renderCertificates();
   renderPosts(); renderTaxonomy(); renderUsers(); renderMessages(); renderFiles();
   renderCV(); renderSocial(); renderSettings(); renderSeo(); renderActivity(); renderBackup();
 }

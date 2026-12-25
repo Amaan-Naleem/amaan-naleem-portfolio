@@ -1,5 +1,6 @@
 package controller;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import hibernate.HibernateUtil;
@@ -56,6 +57,7 @@ public class SiteApi extends HttpServlet {
                         out.add(k, e);
                     }
                 }
+                out.add("certificates", certificates(all.get("certificates")));
                 // only say whether a CV exists; the file itself is served by /cv
                 JsonElement cv = all.get("cv");
                 out.addProperty("hasCv", cv != null && cv.isJsonObject() && cv.getAsJsonObject().has("data"));
@@ -64,6 +66,31 @@ public class SiteApi extends HttpServlet {
             s.close();
         }
         return new Snapshot(Api.GSON.toJson(out), etag);
+    }
+
+    /** Certificates without the files: those are large, so /certificate?id=... serves them one at a time. */
+    private static JsonArray certificates(JsonElement saved) {
+        JsonArray list = new JsonArray();
+        if (saved == null || !saved.isJsonArray()) {
+            return list;
+        }
+        for (JsonElement e : saved.getAsJsonArray()) {
+            if (!e.isJsonObject()) {
+                continue;
+            }
+            JsonObject c = new JsonObject();
+            for (String k : new String[]{"id", "title", "issuer", "date", "url"}) {
+                if (e.getAsJsonObject().has(k)) {
+                    c.add(k, e.getAsJsonObject().get(k));
+                }
+            }
+            JsonElement data = e.getAsJsonObject().get("data");
+            String d = data != null && data.isJsonPrimitive() ? data.getAsString() : "";
+            c.addProperty("file", d.startsWith("data:application/pdf") ? "pdf" : d.startsWith("data:image/") ? "image" : "");
+            c.addProperty("v", Integer.toHexString(d.hashCode()));      // changes with the file, so browsers can cache it
+            list.add(c);
+        }
+        return list;
     }
 
     @Override

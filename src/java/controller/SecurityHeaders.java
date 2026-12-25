@@ -45,7 +45,7 @@ public class SecurityHeaders implements Filter {
         r.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
         r.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), interest-cohort=()");
         r.setHeader("Cross-Origin-Opener-Policy", "same-origin");
-        if (!path.startsWith("/cv")) {              // the browser's PDF viewer does not like a strict CSP
+        if (!path.startsWith("/cv") && !path.equals("/certificate")) {              // the browser's PDF viewer does not like a strict CSP
             r.setHeader("Content-Security-Policy", CSP);
         }
         if (Api.isHttps(q)) {
