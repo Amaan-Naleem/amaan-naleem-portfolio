@@ -70,7 +70,7 @@
     const vh = window.innerHeight, y = window.scrollY;
     const max = document.documentElement.scrollHeight - vh;
     bar.style.transform = `scaleX(${max > 0 ? clamp(y / max, 0, 1) : 0})`;
-    if (y < hero.offsetHeight) photo.style.translate = `0 ${(y * 0.16).toFixed(1)}px`;
+    if (photo && y < hero.offsetHeight) photo.style.translate = `0 ${(y * 0.16).toFixed(1)}px`;
     shots.forEach(img => {
       const box = img.parentElement.getBoundingClientRect();
       if (box.bottom < 0 || box.top > vh) return;
@@ -86,9 +86,9 @@
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
 
   function scan() {
-    $$('.section-title, .project-title, .demo-title').forEach(el => prepare(el, 'title'));
-    $$('.demo-row, .skill-group, .resume-col, .contact-links').forEach(el => prepare(el, 'rule'));
-    $$('.skill-group ul, .project-points, .about-facts').forEach(ul => [...ul.children].forEach((el, i) => prepare(el, 'item', i)));
+    $$('.section-title, .project-title').forEach(el => prepare(el, 'title'));
+    $$('.skill-group, .resume-col, .contact-links, .case-part').forEach(el => prepare(el, 'rule'));
+    $$('.skill-group ul, .project-points, .about-facts, .tables, .steps, .fixes').forEach(ul => [...ul.children].forEach((el, i) => prepare(el, 'item', i)));
     $$('.project-desc, .project-links, .project-stack, .timeline-item, .contact-form .form-group, .btn-send').forEach(el => prepare(el, 'item'));
     shots = $$('.project-mask img');
     shots.forEach(img => { if (!img.complete) img.addEventListener('load', queue, { once: true }); });

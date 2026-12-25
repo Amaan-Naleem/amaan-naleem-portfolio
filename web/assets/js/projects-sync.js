@@ -22,9 +22,13 @@
     io.unobserve(e.target);
   }), { threshold: 0.2 });
 
+  /* projects that have their own case study page */
+  const CASE_STUDIES = { bytemart: 'bytemart-case-study.html' };
+
   function projectHTML(p) {
     const github = window.safeUrl(p.github);
     const demo = window.demoOf(p);              // set in Admin → Live Demos
+    const study = CASE_STUDIES[String(p.title || '').trim().toLowerCase()];
     const img = p.img ? imgSrc(p.img) : '';
     const tags = toList(p.tags);
     const points = toList(p.highlights).slice(0, 4);
@@ -44,10 +48,11 @@
           <div class="project-detail">
             ${points.length ? `<ul class="project-points">${points.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
             ${tags.length ? `<p class="project-stack"><strong>Built with</strong> ${esc(tags.join(', '))}</p>` : ''}
-            ${github || demo ? `<div class="project-links">
+            ${github || demo || study ? `<div class="project-links">
               ${demo && demo.url ? `<a href="${esc(demo.url)}" class="btn btn-lime" target="_blank" rel="noopener">${esc(demo.label)}<span class="visually-hidden">: ${esc(p.title)}</span></a>` : ''}
               ${demo && demo.video ? `<a href="${esc(demo.video)}" class="btn btn-line" target="_blank" rel="noopener">Watch video<span class="visually-hidden">: ${esc(p.title)}</span></a>` : ''}
               ${github ? `<a href="${esc(github)}" class="btn btn-line" target="_blank" rel="noopener">Source code<span class="visually-hidden"> for ${esc(p.title)} on GitHub</span></a>` : ''}
+              ${study ? `<a href="${study}" class="btn btn-line">Case study<span class="visually-hidden">: ${esc(p.title)}</span></a>` : ''}
             </div>` : ''}
           </div>
         </div>

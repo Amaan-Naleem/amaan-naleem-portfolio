@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ByteMart case study | Amaan Naleem</title>
+<meta name="description" content="How I built ByteMart, a computer hardware store in Java Servlets, Hibernate and MySQL: the problem, the database design, how checkout works and what I would improve.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="canonical" href="https://amaan-naleem.onrender.com/bytemart-case-study.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://amaan-naleem.onrender.com/bytemart-case-study.html">
+<meta property="og:title" content="ByteMart case study | Amaan Naleem">
+<meta property="og:description" content="The problem, the database design, how checkout works and what I would improve.">
+<meta property="og:image" content="https://amaan-naleem.onrender.com/images/og-image.jpg?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="images/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="images/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png?v=2">
+<link rel="preload" href="assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/index.css?v=10">
+<link rel="stylesheet" href="assets/css/case.css?v=1">
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="scroll-bar" id="scrollBar" aria-hidden="true"></div>
+<div class="grid-lines" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<header id="navbar">
+  <nav class="nav-shell" aria-label="Main">
+    <a href="./" class="nav-logo"><span class="logo-text">Amaan Naleem</span></a>
+    <a href="./#projects" class="case-back">Back to work</a>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="case-top wrap">
+  <h1 class="section-title">ByteMart</h1>
+  <div class="case-intro">
+    <p class="case-lede">A computer hardware store built with Java Servlets, Hibernate and MySQL. This is how it works and what I would change.</p>
+    <div class="project-links">
+        <a href="https://bytemart-tug7.onrender.com" class="btn btn-lime" target="_blank" rel="noopener">Live demo</a>
+        <a href="https://github.com/Amaan-Naleem/bytemart" class="btn btn-line" target="_blank" rel="noopener">Source code</a>
+    </div>
+  </div>
+  <div class="project-mask case-shot"><img src="images/projects/bytemart.webp" alt="ByteMart home page" width="1440" height="900" decoding="async"></div>
+</section>
+
+<section class="case-part wrap">
+  <h2>The problem</h2>
+  <div class="case-body">
+    <p>ByteMart grew from Outfique, my fashion store. Clothes need a size and a colour. A laptop needs a processor, memory, storage, graphics and an honest note on its condition, and a graphics card needs a completely different list.</p>
+    <p>So the shop had two jobs: hold a different spec sheet for every kind of product, and never sell something that is not in stock.</p>
+  </div>
+</section>
+
+<section class="case-part wrap">
+  <h2>Database design</h2>
+  <div class="case-body">
+    <p>The database has 19 tables. These six do most of the work.</p>
+      <ul class="tables">
+        <li class="table"><h3>product</h3><p>One row per item for sale</p><ul><li>name, price, qty</li><li>brand_id → brand</li><li>category_id → category</li><li>condition_id → condition</li><li>and 7 more links</li></ul></li>
+        <li class="table"><h3>specification</h3><p>One row per line of the spec sheet</p><ul><li>product_id</li><li>spec_key</li><li>spec_value</li><li>sort_order</li></ul></li>
+        <li class="table"><h3>cart</h3><p>What a signed-in customer has picked</p><ul><li>user_id → user</li><li>product_id → product</li><li>qty</li></ul></li>
+        <li class="table"><h3>orders</h3><p>One row per checkout</p><ul><li>user_id → user</li><li>address_id → address</li><li>subtotal, shipping_fee, total</li><li>order_status, payment_status</li></ul></li>
+        <li class="table"><h3>order_item</h3><p>One row per product in an order</p><ul><li>order_id</li><li>product_id</li><li>qty</li><li>unit_price</li></ul></li>
+        <li class="table"><h3>address</h3><p>A customer can save several</p><ul><li>user_id → user</li><li>line1, line2, city</li><li>postal_code</li></ul></li>
+      </ul>
+    <h3>Specs are rows, not columns</h3>
+    <p>A column for every possible spec would leave most of the product table empty. Instead, each line of the spec sheet is a row in <code>specification</code>, so a new kind of product needs no change to the tables.</p>
+    <h3>Filters use lookup tables</h3>
+    <p>Brand, category, model, colour, condition and size each have their own table. Every product points to the same list, so the filters never show two spellings of one brand.</p>
+    <h3>Orders remember the price</h3>
+    <p><code>order_item.unit_price</code> is copied from the product at checkout. If a price changes later, old orders still show what the customer agreed to pay.</p>
+  </div>
+</section>
+
+<section class="case-part wrap">
+  <h2>How checkout works</h2>
+  <div class="case-body">
+    <p>One servlet, <code>PlaceOrder</code>, turns a cart into an order.</p>
+      <ol class="steps">
+        <li><h3>Check the request</h3><p>The customer must be signed in, and the delivery address must belong to them. An address ID from someone else is refused.</p></li>
+        <li><h3>Load the cart from the database</h3><p>The browser sends only the address and the payment method. Products, quantities and prices are never taken from the page.</p></li>
+        <li><h3>Check stock for every line</h3><p>This happens before anything is written. If a product is short, the message names it and says how many are left.</p></li>
+        <li><h3>Work out the total on the server</h3><p>Delivery is Rs. 850, or free when the order reaches Rs. 50,000.</p></li>
+        <li><h3>Write everything together</h3><p>The order, its items, the lower stock counts and the emptied cart are all part of one transaction.</p></li>
+        <li><h3>Commit or roll back</h3><p>If any step fails, the whole transaction is undone. The customer keeps their cart and no half-finished order is left behind.</p></li>
+      </ol>
+    <p class="case-code-note">Step 5 in the code, shortened from <a href="https://github.com/Amaan-Naleem/bytemart/blob/main/src/java/controller/PlaceOrder.java" target="_blank" rel="noopener">PlaceOrder.java</a>:</p>
+    <pre tabindex="0" aria-label="Java code that saves the order items"><code>for (Cart c : cartItems) {
+    Product p = c.getProduct();
+    int wanted = toInt(c.getQty());
+
+    OrderItem item = new OrderItem();
+    item.setOrder(order);
+    item.setProduct(p);
+    item.setQty(wanted);
+    item.setUnitPrice(p.getPrice());
+    s.save(item);
+
+    p.setQty(String.valueOf(
+        Math.max(0, toInt(p.getQty()) - wanted)));
+    s.update(p);
+    s.delete(c);
+}
+tx.commit();</code></pre>
+  </div>
+</section>
+
+<section class="case-part wrap">
+  <h2>What I would improve</h2>
+  <div class="case-body">
+      <ul class="fixes">
+        <li><h3>Lock the stock rows</h3><p>Two customers buying the last item at the same moment could both pass the stock check. I would lock the product rows while checking, so the second customer waits and then sees the real count.</p></li>
+        <li><h3>Store quantity as a number</h3><p><code>product.qty</code> and <code>cart.qty</code> are text columns, so the code converts them each time. They should be integers.</p></li>
+        <li><h3>Store prices as decimals</h3><p>Order totals already use <code>DECIMAL</code>, but product prices use <code>DOUBLE</code>, which can cause rounding errors with money.</p></li>
+        <li><h3>Connect a real payment gateway</h3><p>Choosing card marks the order as paid without charging anything. A real shop needs a gateway to confirm the payment first.</p></li>
+        <li><h3>Add the missing foreign keys</h3><p><code>order_item</code> has no foreign keys to <code>orders</code> or <code>product</code>, so the database itself does not protect those links yet.</p></li>
+        <li><h3>Write automated tests</h3><p>ByteMart has none. I would start with checkout: enough stock, too little stock, and a failure halfway through.</p></li>
+      </ul>
+  </div>
+</section>
+
+<section class="case-end wrap">
+  <p class="case-lede">Try the shop, or read the code.</p>
+  <div class="project-links">
+        <a href="https://bytemart-tug7.onrender.com" class="btn btn-lime" target="_blank" rel="noopener">Live demo</a>
+        <a href="https://github.com/Amaan-Naleem/bytemart" class="btn btn-line" target="_blank" rel="noopener">Source code</a>
+        <a href="./#contact" class="btn btn-line">Contact me</a>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <p class="footer-text">© 2026 Amaan Naleem. Designed and built by me.</p>
+  </div>
+</footer>
+
+<script src="assets/js/reveal.js?v=3"></script>
+</body>
+</html>

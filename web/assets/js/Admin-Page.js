@@ -572,7 +572,6 @@ function demoModal(proj) {
     ...(proj ? [] : [{ key: "project", label: "Project", type: "select", options: free.map(p => p.title), value: free[0].title }]),
     { key: "demo", label: "Demo link (website, or APK download page)", value: proj?.demo || proj?.link || "", placeholder: "https://" },
     { key: "demoLabel", label: "Button text", value: proj?.demoLabel || "Live demo", placeholder: "Live demo" },
-    { key: "demoNote", label: "Short note for visitors", type: "textarea", value: proj?.demoNote || "" },
     { key: "demoVideo", label: "Video link (optional)", value: proj?.demoVideo || "", placeholder: "https://youtu.be/..." },
     { key: "show", label: "Show on portfolio", type: "select", options: ["Yes", "No"], value: proj?.demoHidden ? "No" : "Yes" }
   ], v => {
@@ -582,7 +581,7 @@ function demoModal(proj) {
     for (const u of [demo, demoVideo]) {
       if (u) { try { new URL(u); } catch { return toast("That link is not valid", "!"); } }
     }
-    Object.assign(target, { demo, link: "", demoLabel: v.demoLabel, demoNote: v.demoNote, demoVideo, demoHidden: v.show === "No" });
+    Object.assign(target, { demo, link: "", demoLabel: v.demoLabel, demoVideo, demoHidden: v.show === "No" });
     log(proj ? "edit" : "add", `${proj ? "Updated" : "Added"} the demo of "${target.title}"`);
     toast(proj ? "Demo updated" : "Demo added");
     save(); renderProjects(); closeModal();
